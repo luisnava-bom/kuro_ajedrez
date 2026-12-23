@@ -122,7 +122,7 @@ button { padding: 10px 20px; font-size: 16px; font-weight: bold; border: none; b
     <header>
         <h1>Kuro Academy</h1>
         <div class="header-right">
-            <div class="coins-display" onclick="alert('Muy pronto podrás usar esta opción')">🪙 0</div>
+            <div class="coins-display" onclick="mostrarInfoMonedas()">🪙 0</div>
             <button class="btn-ajustes" onclick="abrirModal('modal-ajustes')">⚙️</button>
         </div>
     </header>
@@ -197,7 +197,7 @@ button { padding: 10px 20px; font-size: 16px; font-weight: bold; border: none; b
         </div>
     </div>
 </div>
-<!-- MENÚ PRINCIPAL -->
+<!-- MODAL FIN DE PARTIDA --><div id="modal-fin" class="modal" style="z-index: 2600;"><div class="modal-content"><h2 id="fin-titulo">Fin de la partida</h2><p id="fin-jugadas" style="margin: 8px 0;"></p><p id="fin-monedas" style="margin: 8px 0; color: #ffeb3b; font-weight: bold;"></p><p id="fin-vinculo" style="margin: 8px 0; color: #ff80ab; font-weight: bold;"></p><p id="fin-nivel-vinculo" style="margin: 8px 0; font-size: 14px; color: #ccc;"></p><div style="display: flex; gap: 10px; margin-top: 20px;"><button onclick="cerrarModal('modal-fin'); reiniciarJuego();" style="background: #4CAF50; margin: 0;">Revancha</button><button onclick="cerrarModal('modal-fin'); volverAlMenu();" style="background: #555; margin: 0;">Menú</button></div></div></div><!-- MENÚ PRINCIPAL -->
 <div id="menu-principal">
     <div class="menu-controls">
         <button onclick="abrirModal('modal-tableros')">🎨 Tableros</button>
@@ -260,7 +260,7 @@ button { padding: 10px 20px; font-size: 16px; font-weight: bold; border: none; b
     let colorJugador = 'w';
     let piezasCapturadas = { blancas: [], negras: [] };
     let volumenVoces = 1;
-    let mostrarMovimientos = true;
+    let mostrarMovimientos = true; let kuroCoins = parseInt(localStorage.getItem('kuro_coins') || '0', 10); if (isNaN(kuroCoins)) kuroCoins = 0; let kuroVinculos = {}; try { kuroVinculos = JSON.parse(localStorage.getItem('kuro_vinculos') || '{}') || {}; } catch (e) { kuroVinculos = {}; } function guardarProgreso() { localStorage.setItem('kuro_coins', String(kuroCoins)); localStorage.setItem('kuro_vinculos', JSON.stringify(kuroVinculos)); } function actualizarMonedasUI() { const el = document.querySelector('.coins-display'); if (el) el.innerText = '🪙 ' + kuroCoins; } function mostrarInfoMonedas() { const nl = String.fromCharCode(10); alert('Tienes ' + kuroCoins + ' Kuro Coins.' + nl + nl + 'Cómo ganar monedas:' + nl + '• Victoria Fácil: +10' + nl + '• Victoria Medio: +20' + nl + '• Victoria Avanzado: +35' + nl + '• Victoria Imposible: +60' + nl + '• Tablas: +5'); } function obtenerNivelVinculo(puntos) { return Math.floor((puntos || 0) / 30) + 1; } function monedasPorResultado(resultado) { if (resultado === 'tablas') return 5; if (resultado !== 'victoria') return 0; const d = personajes[nivelActual] ? personajes[nivelActual].dificultad : ''; if (d.includes('Fácil')) return 10; if (d.includes('Medio')) return 20; if (d.includes('Avanzado')) return 35; if (d.includes('Imposible')) return 60; return 0; } function reaccionEspecial(mov, esJugador) { if (nivelActual === 'humano') return false; if (mov && mov.captured === 'q') { kuroHabla(esJugador ? '¡Mi dama...!' : '¡Tu dama es mía!'); return true; } if (juego.in_check()) { kuroHabla('¡Jaque!'); return true; } return false; } function finalizarPartida(resultado) { let titulo = 'Tablas'; if (resultado === 'victoria') titulo = 'Victoria'; else if (resultado === 'derrota') titulo = 'Derrota'; const totalJugadas = Math.ceil(juego.history().length / 2); let monedasGanadas = 0; let vinculoGanado = 0; if (nivelActual !== 'humano') { monedasGanadas = monedasPorResultado(resultado); vinculoGanado = resultado === 'victoria' ? 10 : (resultado === 'tablas' ? 5 : 2); kuroCoins += monedasGanadas; kuroVinculos[nivelActual] = (kuroVinculos[nivelActual] || 0) + vinculoGanado; guardarProgreso(); actualizarMonedasUI(); } const ptsRival = nivelActual !== 'humano' ? (kuroVinculos[nivelActual] || 0) : 0; const nivelRival = obtenerNivelVinculo(ptsRival); document.getElementById('fin-titulo').innerText = titulo; document.getElementById('fin-jugadas').innerText = 'Jugadas: ' + totalJugadas; document.getElementById('fin-monedas').innerText = 'Monedas ganadas: +' + monedasGanadas + ' (Total: ' + kuroCoins + ')'; document.getElementById('fin-vinculo').innerText = nivelActual !== 'humano' ? ('Vínculo ganado con ' + personajes[nivelActual].nombre + ': +' + vinculoGanado) : 'Modo local (2 jugadores)'; document.getElementById('fin-nivel-vinculo').innerText = nivelActual !== 'humano' ? ('Nivel de vínculo con ' + personajes[nivelActual].nombre + ': Nivel ' + nivelRival + ' (' + ptsRival + ' pts)') : ''; abrirModal('modal-fin'); }
 
     // Configuración de Personajes
     const personajes = {
@@ -287,8 +287,8 @@ button { padding: 10px 20px; font-size: 16px; font-weight: bold; border: none; b
             reproducirSonido(movNova.captured ? 'comer' : 'mover');
             dibujarTablero(movAleatorio.to);
             actualizarHistorialYCapturas(movNova);
-            if (juego.game_over()) { kuroHabla("¡Buen juego!"); return; }
-            kuroHabla(personajes['daiki'].frases[Math.floor(Math.random() * personajes['daiki'].frases.length)]);
+            if (juego.game_over() || juego.history().length >= 200) { if (juego.in_checkmate()) { const ganador = juego.turn() === 'w' ? 'Negras' : 'Blancas'; const jugadorGano = (colorJugador === 'w' && ganador === 'Blancas') || (colorJugador === 'b' && ganador === 'Negras'); kuroHabla(jugadorGano ? "Jaque mate. Has ganado." : "Jaque mate. Otra victoria para mí."); finalizarPartida(jugadorGano ? 'victoria' : 'derrota'); } else { kuroHabla("Tablas."); finalizarPartida('tablas'); } return; }
+            if (!reaccionEspecial(movNova, false)) { const frases = personajes[nivelActual].frases; kuroHabla(frases[Math.floor(Math.random() * frases.length)]); }
         }
     }, 800);
 }
@@ -484,18 +484,18 @@ function ejecutarMovimiento(from, to, promocion) {
         dibujarTablero(to);
         actualizarHistorialYCapturas(movimiento);
         
-        if (juego.game_over()) {
+        if (juego.game_over() || juego.history().length >= 200) {
             if (juego.in_checkmate()) {
                 let ganador = juego.turn() === 'w' ? 'Negras' : 'Blancas';
                 let jugadorGano = (colorJugador === 'w' && ganador === 'Blancas') || (colorJugador === 'b' && ganador === 'Negras');
                 
                 if (nivelActual !== 'humano' && !jugadorGano) {
-                    kuroHabla("Jaque mate. Otra victoria para mí.");
+                    { kuroHabla("Jaque mate. Otra victoria para mí."); finalizarPartida('derrota'); }
                 } else {
-                    kuroHabla("Jaque mate. Has ganado.");
+                    { kuroHabla("Jaque mate. Has ganado."); finalizarPartida('victoria'); }
                 }
             } else {
-                alert("¡Tablas!");
+                finalizarPartida('tablas');
             }
             return;
         }
@@ -503,7 +503,7 @@ function ejecutarMovimiento(from, to, promocion) {
         if (nivelActual === 'humano') {
             mensaje.innerText = juego.turn() === 'w' ? "Turno de las Blancas." : "Turno de las Negras.";
         } else {
-            mensaje.innerText = `${personajes[nivelActual].nombre} está pensando...`;
+            if (!reaccionEspecial(movimiento, true)) { mensaje.innerText = `${personajes[nivelActual].nombre} está pensando...`; }
             
             if (nivelActual === 'daiki' || nivelActual === 'rem') {
                 jugarFacil();
@@ -556,12 +556,12 @@ kuroMotor.onmessage = function(event) {
                         dibujarTablero(to);
                         actualizarHistorialYCapturas(movKuro);
                         
-                        if (juego.game_over()) { 
+                        if (juego.game_over() || juego.history().length >= 200) { 
                             if (juego.in_checkmate()) {
                                 let ganador = juego.turn() === 'w' ? 'Negras' : 'Blancas';
                                 let jugadorGano = (colorJugador === 'w' && ganador === 'Blancas') || (colorJugador === 'b' && ganador === 'Negras');
-                                if (nivelActual !== 'humano' && !jugadorGano) kuroHabla("Jaque mate. Otra victoria para mí.");
-                                else kuroHabla("Jaque mate. Has ganado.");
+                                if (nivelActual !== 'humano' && !jugadorGano) { kuroHabla("Jaque mate. Otra victoria para mí."); finalizarPartida('derrota'); }
+                                else { kuroHabla("Jaque mate. Has ganado."); finalizarPartida('victoria'); }
                             } else {
                                 kuroHabla("Tablas.");
                             }
@@ -569,14 +569,14 @@ kuroMotor.onmessage = function(event) {
                         }
                         
                         const frases = personajes[nivelActual].frases;
-                        kuroHabla(frases[Math.floor(Math.random() * frases.length)]);
+                        if (!reaccionEspecial(movKuro, false)) kuroHabla(frases[Math.floor(Math.random() * frases.length)]);
                     }
                 }, 800);
             }
         };
 
         function pedirAyuda() {
-            if (juego.turn() !== 'w' || ayudasRestantes === 0) return;
+            if (juego.turn() !== colorJugador || ayudasRestantes === 0) return;
             ayudasRestantes--;
             document.getElementById('btn-ayuda').innerText = `Ayuda (${ayudasRestantes})`;
             kuroMotor.postMessage('position fen ' + juego.fen());
@@ -606,21 +606,21 @@ kuroMotor.onmessage = function(event) {
                         dibujarTablero(to);
                         actualizarHistorialYCapturas(movKuro);
                         
-                        if (juego.game_over()) {
+                        if (juego.game_over() || juego.history().length >= 200) {
                             if (juego.in_checkmate()) {
                                 let ganador = juego.turn() === 'w' ? 'Negras' : 'Blancas';
                                 let jugadorGano = (colorJugador === 'w' && ganador === 'Blancas') || (colorJugador === 'b' && ganador === 'Negras');
-                                if (nivelActual !== 'humano' && !jugadorGano) kuroHabla("Jaque mate. Otra victoria para mí.");
-                                else kuroHabla("Jaque mate. Has ganado.");
+                                if (nivelActual !== 'humano' && !jugadorGano) { kuroHabla("Jaque mate. Otra victoria para mí."); finalizarPartida('derrota'); }
+                                else { kuroHabla("Jaque mate. Has ganado."); finalizarPartida('victoria'); }
                             } else {
-                                kuroHabla("Tablas.");
+                                { kuroHabla("Tablas."); finalizarPartida('tablas'); }
                                 
                             }
                             return;
                         } 
                         
                         const frases = personajes[nivelActual].frases;
-                        kuroHabla(frases[Math.floor(Math.random() * frases.length)]);
+                        if (!reaccionEspecial(movKuro, false)) kuroHabla(frases[Math.floor(Math.random() * frases.length)]);
                     }
                 }, 800);
             }
@@ -688,7 +688,7 @@ function volverAlMenu() {
     }
 
     kuroMotor.onmessage = juegoNormal;
-    crearCoordenadas();
+    crearCoordenadas(); actualizarMonedasUI();
 </script>
 <!-- MODAL PROMOCIÓN -->
 <div id="modal-promocion" class="modal" style="z-index: 2500;">
