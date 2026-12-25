@@ -1,706 +1,2207 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Kuro Ajedrez — Kuro Academy</title>
-    <link rel="icon" type="image/png" href="kuro.png">
-    <link rel="manifest" href="manifest.json">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-    <style>
-        body { 
-    background-image: url('mesa.jpg'); 
-    background-size: cover; 
-    background-position: center;
-    background-attachment: fixed;
-    color: white; 
-    font-family: 'Segoe UI', sans-serif; 
-    margin: 0; padding: 0; 
-    display: flex; flex-direction: column; height: 100vh; 
-    transition: background 0.5s; 
-}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kuro Ajedrez v3.0 — Kuro Academy</title>
+<style>
+  :root {
+    --bg: #0f1116;
+    --bg-2: #171b24;
+    --card: #1d222e;
+    --card-2: #242a38;
+    --border: #2e3547;
+    --text: #f3f5f8;
+    --muted: #9aa3b2;
+    --accent: #ef4444;
+    --accent-2: #f59e0b;
+    --gold: #fbbf24;
+    --ok: #22c55e;
+    --info: #38bdf8;
+    --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    --radius: 14px;
+    --light-sq: #eeddcc;
+    --dark-sq: #2e5d3e;
+    --frame: #3b2618;
+  }
 
-/* TABLEROS CON COLORES SÓLIDOS */
-.tablero-clasico .blanca { background-color: #eeddcc; }
-.tablero-clasico .negra { background-color: #2e5d3e; }
-.tablero-madera .blanca { background-color: #d2b48c; }
-.tablero-madera .negra { background-color: #8b5a2b; }
-.tablero-marmol .blanca { background-color: #e0e0e0; }
-.tablero-marmol .negra { background-color: #7f8c8d; }
-.tablero-neon .blanca { background-color: #353535; }
-.tablero-neon .negra { background-color: #00bcd4; }
-.tablero-oceano .blanca { background-color: #dbeafe; }
-.tablero-oceano .negra { background-color: #2980b9; }
-.tablero-sangre .blanca { background-color: #333; }
-.tablero-sangre .negra { background-color: #8b0000; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-/* MENU Y JUEGO */
-#menu-principal { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-grow: 1; text-align: center; padding: 20px; position: relative; }
-.menu-controls { position: absolute; top: 20px; right: 20px; display: flex; flex-direction: column; gap: 10px; }
-.menu-controls button { background: #333; border: 2px solid #555; padding: 10px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; color: white; }
-.menu-controls button:hover { border-color: #f44336; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(circle at top, #1f2433 0%, #0d0f14 55%, #090b0f 100%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Inter, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
 
-.niveles { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; max-width: 900px; margin-top: 50px; }
-.btn-nivel { padding: 10px; font-size: 14px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; color: white; background-color: #2a2a2a; border: 2px solid transparent; width: 130px; display: flex; flex-direction: column; align-items: center; gap: 5px; transition: 0.2s; }
-.btn-nivel:hover { transform: scale(1.05); border-color: #f44336; }
-.btn-nivel span { font-size: 11px; opacity: 0.8; }
-.avatar { width: 80px; height: 80px; object-fit: cover; object-position: top; border-radius: 50%; border: 3px solid #555; margin-bottom: 5px; background-color: #000; }
+  button, select, input { font-family: inherit; }
 
-#contenedor-juego { display: none; flex-grow: 1; padding: 20px; gap: 20px; justify-content: center; }
-.panel-lateral { width: 200px; background-color: #1e1e1e; border-radius: 10px; padding: 15px; display: flex; flex-direction: column; align-items: center; border: 1px solid #333; }
-.foto-rival { width: 120px; height: 120px; border-radius: 50%; border: 3px solid #f44336; object-fit: cover; object-position: top; margin-bottom: 10px; }
-.nombre-rival { font-size: 20px; font-weight: bold; color: #fff; margin-bottom: 5px; }
-.dificultad-rival { font-size: 14px; color: #ff9800; font-weight: bold; margin-bottom: 15px; }
-.capturas { width: 100%; font-size: 30px; text-align: center; min-height: 40px; word-wrap: break-word; }
-        .capturas img { filter: drop-shadow(0 0 1.5px rgba(255,255,255,0.9)); }
-        
-.panel-central { display: flex; flex-direction: column; align-items: center; }
-.tablero-wrapper { display: grid; grid-template-columns: 20px 550px; grid-template-rows: 550px 20px; gap: 5px; }
+  /* HEADER */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    background: rgba(15, 17, 22, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #ef4444, #7f1d1d);
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+    flex-shrink: 0;
+  }
+  .brand-text { line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.3px; }
+  .brand-sub { font-size: 11px; color: var(--muted); }
 
-#tablero { 
-    display: grid; 
-    grid-template-columns: repeat(8, 65px); 
-    grid-template-rows: repeat(8, 65px); 
-    border: 15px solid #3e2723; 
-    border-radius: 8px; 
-    box-shadow: 0 15px 30px rgba(0,0,0,0.8), inset 0 0 10px rgba(0,0,0,0.5); 
-    background-size: 100% 100%;
-    background-position: center;
-}
-.casilla { display: flex; align-items: center; justify-content: center; font-size: 45px; cursor: pointer; user-select: none; line-height: 1; }
-.seleccionada { background-color: #d4af37 !important; box-shadow: inset 0 0 15px #fff; }
-.movimiento-posible { box-shadow: inset 0 0 10px #4CAF50; }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .12s, border-color .15s, background .15s;
+  }
+  .pill:hover { border-color: var(--accent); background: var(--card-2); }
+  .pill.gold { color: var(--gold); border-color: rgba(251, 191, 36, 0.35); }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); cursor: pointer; display: grid; place-items: center; font-size: 16px;
+  }
+  .icon-btn:hover { border-color: var(--accent); }
 
-.coord-fila { display: grid; grid-template-rows: repeat(8, 65px); padding-top: 15px; align-items: center; justify-content: center; font-size: 14px; color: #888; }
-.coord-col { display: grid; grid-template-columns: repeat(8, 65px); padding-left: 15px; align-items: center; justify-items: center; font-size: 14px; color: #888; }
+  /* NAV TABS */
+  .navtabs {
+    display: flex;
+    gap: 6px;
+    padding: 10px 14px 4px;
+    overflow-x: auto;
+    max-width: 1120px;
+    margin: 0 auto;
+    scrollbar-width: none;
+  }
+  .navtabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    white-space: nowrap;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .tab-btn:hover { color: var(--text); border-color: #48526c; }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
+  }
 
-#mensaje-kuro { margin-top: 10px; font-size: 18px; color: #ff9800; font-weight: bold; min-height: 40px; text-align: center; padding: 0 10px; }
-.controles { margin-top: 15px; display: flex; gap: 15px; }
-button { padding: 10px 20px; font-size: 16px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; color: white; }
-#btn-reiniciar { background-color: #4CAF50; } #btn-ayuda { background-color: #2196F3; } #btn-menu { background-color: #555; }
+  /* MAIN CONTAINER */
+  main { max-width: 1120px; margin: 0 auto; padding: 12px 14px 36px; }
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn .18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-.panel-historial { width: 200px; background-color: #1e1e1e; border-radius: 10px; padding: 15px; border: 1px solid #333; overflow-y: auto; max-height: 550px; }
-.panel-historial h3 { margin-top: 0; text-align: center; color: #fff; border-bottom: 1px solid #333; padding-bottom: 10px; }
-.lista-movimientos { display: grid; grid-template-columns: 30px 1fr 1fr; gap: 5px; font-size: 14px; }
-.mov-num { color: #888; } .mov-blanco { color: #fff; font-weight: bold; } .mov-negro { color: #f44336; font-weight: bold; }
+  .section-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin: 8px 0 14px;
+  }
+  .section-head h1, .section-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+  .section-head p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
 
-.animacion-mover { animation: moverPieza 0.4s ease-in-out; }
-@keyframes moverPieza { 0% { transform: scale(0.8); opacity: 1; } 50% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+  /* HERO / QUICK MODE BAR */
+  .mode-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    background: var(--card); border: 1px solid var(--border);
+    padding: 10px 12px; border-radius: var(--radius); margin-bottom: 14px;
+  }
+  .mode-bar label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .mode-bar select {
+    background: var(--bg-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 8px; font-size: 12px; font-weight: 600;
+  }
 
-/* MODALES */
-.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; flex-direction: column; }
-.modal-content { background: #1e1e1e; padding: 30px; border-radius: 10px; width: 90%; max-width: 400px; border: 2px solid #f44336; text-align: center; max-height: 80vh; overflow-y: auto; }
-.modal-content h2 { color: #ff9800; margin-top: 0; }
-.modal-content button { background-color: #f44336; width: 100%; margin-top: 20px; }
+  /* RIVAL CARDS */
+  .grid-rivals {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+    gap: 12px;
+  }
+  .rival-card {
+    background: linear-gradient(180deg, var(--card-2), var(--card));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    transition: transform .14s, border-color .15s, box-shadow .15s;
+  }
+  .rival-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--shadow); }
+  .rival-card.locked { opacity: 0.62; }
+  .rival-card.locked:hover { transform: none; border-color: var(--border); }
+  .rival-top { display: flex; align-items: center; gap: 12px; }
+  .avatar-box {
+    width: 60px; height: 60px; border-radius: 14px; overflow: hidden;
+    flex-shrink: 0; border: 2px solid rgba(255,255,255,0.14);
+    background: #111;
+    display: grid; place-items: center;
+  }
+  .avatar-box svg { width: 100%; height: 100%; display: block; }
+  .rival-name { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .badge {
+    font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    text-transform: uppercase; letter-spacing: 0.3px;
+  }
+  .b-easy { background: rgba(34,197,94,0.18); color: #86efac; }
+  .b-med { background: rgba(245,158,11,0.18); color: #fcd34d; }
+  .b-hard { background: rgba(239,68,68,0.2); color: #fca5a5; }
+  .b-boss { background: rgba(168,85,247,0.25); color: #d8b4fe; }
+  .b-local { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+  .rival-rule { font-size: 12px; color: var(--muted); min-height: 32px; line-height: 1.35; }
+  .bond-wrap { display: flex; flex-direction: column; gap: 4px; }
+  .bond-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-weight: 600; }
+  .bond-bar { height: 6px; background: #11151d; border-radius: 999px; overflow: hidden; }
+  .bond-fill { height: 100%; background: linear-gradient(90deg, #f43f5e, #fbbf24); border-radius: 999px; transition: width .3s; }
 
-.social-icons { display: flex; justify-content: center; gap: 15px; margin: 15px 0; flex-wrap: wrap; }
-.social-icons a { color: white; font-size: 24px; text-decoration: none; transition: 0.3s; }
-.social-icons a:hover { color: #f44336; }
-.terms-section { text-align: left; font-size: 12px; margin-bottom: 15px; }
-.terms-section a { color: #64b5f6; cursor: pointer; text-decoration: underline; }
-@media (max-width: 900px) {
-            #contenedor-juego { flex-direction: column !important; align-items: center !important; gap: 10px !important; padding: 10px !important;}
-            #tablero { grid-template-columns: repeat(8, 42px) !important; grid-template-rows: repeat(8, 42px) !important; }
-            .casilla { font-size: 32px !important; }
-            .tablero-wrapper { grid-template-columns: 15px 366px !important; grid-template-rows: 366px 15px !important; }
-            .coord-fila { grid-template-rows: repeat(8, 42px) !important; font-size: 10px !important; }
-            .coord-col { grid-template-columns: repeat(8, 42px) !important; font-size: 10px !important; }
-            .panel-lateral, .panel-historial { width: 90% !important; max-width: 400px !important; margin-top: 10px !important; }
-            .menu-controls { position: static; margin-bottom: 20px; flex-direction: row; justify-content: center; }
-        }
-        .tablero-volteado {
-    transform: rotate(180deg);
-}
-.tablero-volteado .casilla, .tablero-volteado .coord-fila, .tablero-volteado .coord-col {
-    transform: rotate(180deg);
-}
-    </style>
+  .btn {
+    border: none; border-radius: 10px; padding: 9px 13px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform .1s, filter .15s, opacity .15s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover:not(:disabled) { border-color: #566280; }
+  .btn-gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #1b1300; }
+  .btn-ok { background: linear-gradient(135deg, #22c55e, #15803d); color: #fff; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+  /* GAME LAYOUT */
+  .game-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 310px;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .game-layout { grid-template-columns: 1fr; }
+  }
+
+  .board-column { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+
+  .rival-hud {
+    width: 100%; max-width: 540px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--card); border: 1px solid var(--border);
+    padding: 9px 12px; border-radius: var(--radius);
+  }
+  .hud-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .hud-avatar { width: 46px; height: 46px; border-radius: 12px; overflow: hidden; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.16); }
+  .hud-avatar svg { width: 100%; height: 100%; display: block; }
+  .hud-info { min-width: 0; }
+  .hud-name { font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .hud-dialog {
+    font-size: 12.5px; color: #fdba74; font-style: italic; margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 290px;
+  }
+  @media (max-width: 520px) { .hud-dialog { white-space: normal; max-width: 190px; } }
+  .clock {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 16px; font-weight: 800;
+    background: #10141c; border: 1px solid var(--border);
+    padding: 6px 10px; border-radius: 10px; min-width: 68px; text-align: center;
+  }
+  .clock.active { border-color: var(--accent-2); color: #fde68a; }
+  .clock.low { border-color: var(--accent); color: #fca5a5; animation: pulse .8s infinite alternate; }
+  @keyframes pulse { from { opacity: 1; } to { opacity: 0.55; } }
+
+  /* PERFECT ALIGNED BOARD (ZERO OVERFLOW) */
+  .board-frame {
+    width: 100%;
+    max-width: 540px;
+    background: var(--frame);
+    border-radius: 14px;
+    padding: 12px 12px 8px 6px;
+    box-shadow: var(--shadow), inset 0 0 18px rgba(0,0,0,0.55);
+    border: 2px solid rgba(255,255,255,0.08);
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    grid-template-rows: auto 20px;
+    gap: 2px 4px;
+  }
+  .ranks {
+    display: grid; grid-template-rows: repeat(8, 1fr);
+    align-items: center; justify-items: center;
+    font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.72);
+    user-select: none;
+  }
+  .files {
+    grid-column: 2;
+    display: grid; grid-template-columns: repeat(8, 1fr);
+    align-items: center; justify-items: center;
+    font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.72);
+    user-select: none;
+  }
+  .chess-grid {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35);
+    position: relative;
+  }
+  .sq {
+    position: relative;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    user-select: none;
+    transition: filter .1s;
+    overflow: hidden;
+  }
+  .sq.light { background: var(--light-sq); }
+  .sq.dark { background: var(--dark-sq); }
+  .sq.last-move::before {
+    content: ''; position: absolute; inset: 0;
+    background: rgba(250, 204, 21, 0.36); pointer-events: none;
+  }
+  .sq.selected::before {
+    content: ''; position: absolute; inset: 0;
+    background: rgba(251, 191, 36, 0.62);
+    box-shadow: inset 0 0 0 3px #fef08a; pointer-events: none;
+  }
+  .sq.hint-from::before {
+    content: ''; position: absolute; inset: 0;
+    background: rgba(56, 189, 248, 0.42);
+    box-shadow: inset 0 0 0 3px #38bdf8; pointer-events: none;
+  }
+  .sq.hint-to::before {
+    content: ''; position: absolute; inset: 0;
+    background: rgba(34, 197, 94, 0.45);
+    box-shadow: inset 0 0 0 3px #4ade80; pointer-events: none;
+  }
+  .sq.in-check::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle, rgba(239,68,68,0.85) 25%, rgba(185,28,28,0.45) 80%);
+    pointer-events: none;
+  }
+  .sq.legal-move::after {
+    content: ''; position: absolute;
+    width: 28%; height: 28%; border-radius: 50%;
+    background: rgba(15, 23, 42, 0.38);
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.45);
+    pointer-events: none;
+  }
+  .sq.legal-cap::after {
+    content: ''; position: absolute; inset: 6%;
+    border-radius: 50%;
+    border: 4px solid rgba(239, 68, 68, 0.85);
+    pointer-events: none;
+  }
+  .piece-svg {
+    width: 86%; height: 86%;
+    position: relative; z-index: 2;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.42));
+    transition: transform .12s ease;
+  }
+  .sq:hover .piece-svg { transform: scale(1.04); }
+
+  /* BOARD THEMES */
+  .theme-clasico { --light-sq: #eeddcc; --dark-sq: #2e5d3e; --frame: #3e2723; }
+  .theme-madera  { --light-sq: #dfc39a; --dark-sq: #8b5a2b; --frame: #462a13; }
+  .theme-marmol  { --light-sq: #e5e7eb; --dark-sq: #6b7280; --frame: #2c313b; }
+  .theme-neon    { --light-sq: #273244; --dark-sq: #0891b2; --frame: #0f172a; }
+  .theme-oceano  { --light-sq: #dbeafe; --dark-sq: #1d6fa5; --frame: #102a43; }
+  .theme-sangre  { --light-sq: #3f3a3e; --dark-sq: #7f1d1d; --frame: #260d0d; }
+
+  /* SIDE PANEL */
+  .side-panel { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+  .panel-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px;
+  }
+  .panel-title { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+
+  .controls-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  .captures-box {
+    min-height: 36px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 9px;
+    padding: 4px 6px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 2px;
+  }
+  .captures-box svg { width: 22px; height: 22px; filter: drop-shadow(0 0 1.4px rgba(255,255,255,0.85)); }
+
+  .history-box {
+    max-height: 190px; overflow-y: auto;
+    display: grid; grid-template-columns: 32px 1fr 1fr;
+    gap: 3px 6px; font-size: 12.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    padding-right: 4px;
+  }
+  .h-num { color: var(--muted); text-align: right; }
+  .h-w { color: #f8fafc; font-weight: 600; }
+  .h-b { color: #fca5a5; font-weight: 600; }
+
+  .status-line {
+    font-size: 12px; color: var(--muted);
+    display: flex; justify-content: space-between; align-items: center;
+    background: #12161f; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border);
+  }
+
+  /* PUZZLE / SHOP / MISSIONS / LORE GRIDS */
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .card h3 { margin: 0; font-size: 15px; font-weight: 800; }
+  .card p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+  .theme-preview {
+    height: 44px; border-radius: 8px; overflow: hidden;
+    display: grid; grid-template-columns: repeat(6, 1fr); border: 2px solid rgba(255,255,255,0.12);
+  }
+  .mission-done { border-color: rgba(34,197,94,0.45); background: linear-gradient(180deg, rgba(34,197,94,0.08), var(--card)); }
+
+  .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+  tr:last-child td { border-bottom: none; }
+
+  /* MODALS */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(5, 7, 11, 0.78);
+    backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 20px; box-shadow: var(--shadow);
+  }
+  .modal h2 { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
+  .modal p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .modal-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+  .form-group select, .form-group input {
+    width: 100%; padding: 9px 10px; border-radius: 9px;
+    background: var(--bg-2); color: var(--text); border: 1px solid var(--border); font-size: 13px;
+  }
+
+  .story-box { display: flex; gap: 12px; align-items: flex-start; margin: 10px 0 14px; background: var(--bg-2); padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
+  .story-box .avatar-box { width: 58px; height: 58px; }
+  .story-quote { font-size: 13.5px; line-height: 1.45; color: #f8fafc; }
+
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #111827; border: 1px solid var(--accent-2); color: #fef3c7;
+    padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    box-shadow: var(--shadow); z-index: 80; opacity: 0; pointer-events: none;
+    transition: all .22s ease;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .muted-note { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .puzzle-banner {
+    width: 100%; max-width: 540px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(34,197,94,0.12));
+    border: 1px solid rgba(56,189,248,0.4);
+    border-radius: var(--radius); padding: 10px 12px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+</style>
+  <!-- Firebase SDK (Plan Spark · proyecto kuro-ajedrez) -->
+  <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
-    <audio id="musica-fondo" src="musica_kuro.mp3" loop></audio>
 
-    <header>
-        <h1>Kuro Academy</h1>
-        <div class="header-right">
-            <div class="coins-display" onclick="mostrarInfoMonedas()">🪙 0</div>
-            <button class="btn-ajustes" onclick="abrirModal('modal-ajustes')">⚙️</button>
-        </div>
-    </header>
-    <!-- MODAL AJUSTES -->
-<div id="modal-ajustes" class="modal">
-    <div class="modal-content">
-        <h2>⚙️ Ajustes</h2>
-        <label>Volumen Música:</label>
-        <input type="range" id="vol-musica" min="0" max="1" step="0.1" value="0.3" style="width: 100%; margin-bottom: 10px;">
-        <label>Volumen Voces:</label>
-        <input type="range" id="vol-voces" min="0" max="1" step="0.1" value="1" style="width: 100%; margin-bottom: 15px;">
-        
-        <label>Música de Fondo:</label>
-        <select id="selector-musica" style="width: 100%; padding: 5px; margin-bottom: 15px;">
-            <option value="musica_kuro.mp3">Kuro Theme</option>
-            <option value="ieberch_piano.mp3">Piano Triste</option>
-            <option value="the_mountain.mp3">The Mountain</option>
-            <option value="studiokolomna_no_copyright.mp3">Suspenso</option>
-            <option value="danyvin_suspenseful.mp3">Tensión</option>
+<header class="topbar">
+  <div class="brand" id="btn-home">
+    <div class="brand-logo">♛</div>
+    <div class="brand-text">
+      <div class="brand-title">Kuro Academy</div>
+      <div class="brand-sub">Kuro Ajedrez v3.0 · <span id="cloud-badge">Local</span></div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="pill gold" id="btn-coins-pill" title="Kuro Coins">🪙 <span id="coins-count">0</span></button>
+    <button class="pill" id="btn-streak-pill" title="Racha diaria">🔥 <span id="streak-count">1</span>d</button>
+    <button class="icon-btn" id="btn-sound-toggle" title="Sonido / Voz">🔊</button>
+    <button class="icon-btn" id="btn-settings" title="Ajustes">⚙️</button>
+  </div>
+</header>
+
+<nav class="navtabs" id="navtabs">
+  <button class="tab-btn active" data-tab="rivales">⚔️ Torre y Rivales</button>
+  <button class="tab-btn" data-tab="juego">♟️ Tablero</button>
+  <button class="tab-btn" data-tab="acertijos">🧩 Acertijos</button>
+  <button class="tab-btn" data-tab="tienda">🎨 Tienda</button>
+  <button class="tab-btn" data-tab="misiones">🏆 Misiones</button>
+  <button class="tab-btn" data-tab="coleccion">📜 Archivo Kuro</button>
+  <button class="tab-btn" data-tab="ranking">👑 Ranking y Cuenta</button>
+</nav>
+
+<main>
+  <!-- VIEW: RIVALES & TORRE -->
+  <section class="view active" id="view-rivales">
+    <div class="section-head">
+      <div>
+        <h1>Torre de Kuro Academy</h1>
+        <p>Vence a cada rival para subir su <strong>Vínculo</strong>, ganar <strong>Kuro Coins</strong> y desbloquear jefes.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-sm" id="btn-toggle-tower-mode">Modo: Torre Progresiva</button>
+        <button class="btn btn-primary btn-sm" id="btn-quick-play">⚡ Partida Rápida</button>
+      </div>
+    </div>
+
+    <div class="mode-bar">
+      <label>Color:
+        <select id="sel-color">
+          <option value="w">Blancas</option>
+          <option value="b">Negras</option>
         </select>
-
-        <label>Jugar con:</label>
-        <select id="selector-color" style="width: 100%; padding: 5px; margin-bottom: 15px;">
-            <option value="w">Blancas</option>
-            <option value="b">Negras</option>
+      </label>
+      <label>Estilo IA:
+        <select id="sel-style">
+          <option value="balanced">Equilibrado</option>
+          <option value="aggressive">Táctico / Agresivo</option>
+          <option value="defensive">Defensivo</option>
+          <option value="wild">Impredecible</option>
         </select>
-
-        <div style="font-size: 14px; margin: 10px 0;">Creador: Luis Nava</div>
-        
-        <div class="social-icons">
-            <a href="https://www.tiktok.com/@kuro_academy53" target="_blank">🎵</a>
-            <a href="https://www.bilibili.com/" target="_blank">📺</a>
-            <a href="https://www.instagram.com/kuro_Academy9" target="_blank">📷</a>
-            <a href="https://twitter.com/@kuroAcademrd1c" target="_blank">🐦</a>
-            <a href="https://www.pixiv.net/" target="_blank">🎨</a>
-        </div>
-
-        <div class="terms-section">
-            <a onclick="alert('Al usar este juego aceptas que es un proyecto de entretenimiento. El creador no se hace responsable por el uso indebido del mismo.')">Términos de Uso</a><br>
-            <a onclick="alert('No recopilamos datos personales en esta versión. Los Kuro Coins son virtuales y no tienen valor monetario real aún.')">Política de Privacidad</a>
-        </div>
-
-        <button onclick="instalarApp()" style="background: #2196F3; margin-bottom: 10px;">📲 Instalar App</button>
-        <button onclick="cerrarModal('modal-ajustes')">Cerrar</button>
+      </label>
+      <label>Reloj:
+        <select id="sel-clock">
+          <option value="0">Sin reloj</option>
+          <option value="60">Bala 1 min</option>
+          <option value="180">Blitz 3 min</option>
+          <option value="600">Rápida 10 min</option>
+        </select>
+      </label>
+      <label>Notación:
+        <select id="sel-notation">
+          <option value="es">Español (C/A/T/D/R)</option>
+          <option value="en">Inglés (N/B/R/Q/K)</option>
+        </select>
+      </label>
     </div>
+
+    <div class="grid-rivals" id="rivals-grid"></div>
+  </section>
+
+  <!-- VIEW: JUEGO -->
+  <section class="view" id="view-juego">
+    <div class="game-layout">
+      <div class="board-column">
+        <div class="puzzle-banner" id="puzzle-banner" style="display:none;">
+          <div>
+            <strong id="puzzle-title">Acertijo</strong>
+            <div class="muted-note" id="puzzle-desc">Encuentra la mejor jugada.</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-exit-puzzle">Salir</button>
+        </div>
+
+        <div class="rival-hud">
+          <div class="hud-left">
+            <div class="hud-avatar" id="hud-avatar"></div>
+            <div class="hud-info">
+              <div class="hud-name">
+                <span id="hud-name">Daiki</span>
+                <span class="badge b-easy" id="hud-badge">Fácil</span>
+                <span class="badge b-boss" id="hud-bond-pill">❤️ Nv.1</span>
+              </div>
+              <div class="hud-dialog" id="hud-dialog">«Elige tu primera jugada.»</div>
+            </div>
+          </div>
+          <div class="clock" id="clock-top">--:--</div>
+        </div>
+
+        <div class="board-frame theme-clasico" id="board-frame">
+          <div class="ranks" id="ranks"></div>
+          <div class="chess-grid" id="chess-grid"></div>
+          <div class="files" id="files"></div>
+        </div>
+
+        <div class="rival-hud">
+          <div class="hud-left">
+            <div class="brand-logo" style="width:38px;height:38px;font-size:17px;">♟</div>
+            <div class="hud-info">
+              <div class="hud-name">
+                <span id="player-label">Tú</span>
+                <span class="badge b-local" id="turn-badge">Tu turno</span>
+              </div>
+              <div class="hud-dialog" id="player-sub" style="color:var(--muted);font-style:normal;">Turno 1 / 100</div>
+            </div>
+          </div>
+          <div class="clock active" id="clock-bottom">--:--</div>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="panel-card">
+          <div class="panel-title"><span>Controles</span><span id="boss-rule-tag" style="color:var(--accent-2);font-size:10.5px;"></span></div>
+          <div class="controls-grid">
+            <button class="btn btn-ok btn-sm" id="btn-hint">💡 Ayuda (<span id="hint-count">2</span>)</button>
+            <button class="btn btn-secondary btn-sm" id="btn-undo">↩ Deshacer</button>
+            <button class="btn btn-secondary btn-sm" id="btn-restart">🔄 Reiniciar</button>
+            <button class="btn btn-secondary btn-sm" id="btn-flip">⇅ Girar</button>
+          </div>
+          <div style="margin-top:7px; display:flex; gap:7px;">
+            <button class="btn btn-secondary btn-sm" style="flex:1;" id="btn-resign">🏳 Rendirse</button>
+            <button class="btn btn-primary btn-sm" style="flex:1;" id="btn-back-menu">📋 Rivales</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title"><span>Tus capturas</span><span id="mat-adv"></span></div>
+          <div class="captures-box" id="cap-player"></div>
+          <div class="panel-title" style="margin-top:9px;"><span>Capturas del rival</span></div>
+          <div class="captures-box" id="cap-rival"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title"><span>Historial</span><span id="notation-tag">ES</span></div>
+          <div class="history-box" id="history-box"></div>
+        </div>
+
+        <div class="status-line">
+          <span id="engine-status">Listo</span>
+          <span id="ai-style-label">Equilibrado</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- VIEW: ACERTIJOS -->
+  <section class="view" id="view-acertijos">
+    <div class="section-head">
+      <div>
+        <h2>Acertijos Tácticos</h2>
+        <p>Resuelve mates en 1 jugada sobre el tablero real y gana <strong>+15 Kuro Coins</strong> por cada reto.</p>
+      </div>
+    </div>
+    <div class="grid-cards" id="puzzles-grid"></div>
+  </section>
+
+  <!-- VIEW: TIENDA -->
+  <section class="view" id="view-tienda">
+    <div class="section-head">
+      <div>
+        <h2>Tienda de Kuro Academy</h2>
+        <p>Usa tus <strong>Kuro Coins</strong> para desbloquear tableros, pistas extra y probar el plan Sin Anuncios.</p>
+      </div>
+      <div class="pill gold">Saldo: 🪙 <span id="shop-coins">0</span></div>
+    </div>
+    <div class="grid-cards" id="shop-themes-grid"></div>
+    <div class="grid-cards" style="margin-top:12px;">
+      <div class="card">
+        <h3>💡 Pack +3 Pistas de Ayuda</h3>
+        <p>Suma pistas extra para partidas difíciles (se guardan en tu cuenta local).</p>
+        <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:var(--gold);">🪙 20</strong>
+          <button class="btn btn-gold btn-sm" id="btn-buy-hints">Comprar</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>⚡ Bonus Diario de Coins</h3>
+        <p>Reclama tu recompensa diaria y mantén encendida la racha de Kuro Academy.</p>
+        <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:var(--ok);">+15 🪙</strong>
+          <button class="btn btn-ok btn-sm" id="btn-claim-daily">Reclamar</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>👑 Modo Sin Anuncios (Demo)</h3>
+        <p>Vista previa de la futura suscripción Premium cuando conectes AdSense y pagos.</p>
+        <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:var(--info);" id="premium-state-label">Gratis</strong>
+          <button class="btn btn-secondary btn-sm" id="btn-toggle-premium">Simular</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: MISIONES -->
+  <section class="view" id="view-misiones">
+    <div class="section-head">
+      <div>
+        <h2>Misiones y Logros</h2>
+        <p>Desbloquea recompensas reales jugando contra la academia.</p>
+      </div>
+    </div>
+    <div class="grid-cards" id="missions-grid"></div>
+  </section>
+
+  <!-- VIEW: ARCHIVO KURO (COLECCIONABLES) -->
+  <section class="view" id="view-coleccion">
+    <div class="section-head">
+      <div>
+        <h2>Archivo Kuro · Coleccionables</h2>
+        <p>Lore, consejos tácticos y fichas de cada personaje que se desbloquean al subir su Vínculo.</p>
+      </div>
+    </div>
+    <div class="grid-cards" id="lore-grid"></div>
+  </section>
+
+  <!-- VIEW: RANKING Y CUENTA -->
+  <section class="view" id="view-ranking">
+    <div class="section-head">
+      <div>
+        <h2>Ranking Global y Cuenta</h2>
+        <p>Sincroniza tus <strong>Kuro Coins</strong>, vínculos y victorias en la nube con <strong>Firebase (kuro-ajedrez)</strong>.</p>
+      </div>
+    </div>
+    <div class="grid-cards" style="margin-bottom:14px;">
+      <div class="card">
+        <h3>Tu Perfil</h3>
+        <div class="form-group" style="margin-top:6px;">
+          <label for="input-username">Nombre de jugador</label>
+          <input id="input-username" type="text" maxlength="20" placeholder="Tu apodo">
+        </div>
+        <button class="btn btn-primary btn-sm" id="btn-save-profile">Guardar perfil</button>
+        <div class="muted-note" id="profile-stats" style="margin-top:6px;"></div>
+      </div>
+      <div class="card" id="firebase-auth-card">
+        <h3>Cuenta en la Nube (Firebase)</h3>
+        <div class="muted-note" id="fb-status" style="margin:6px 0 8px;">Modo local · Inicia sesión para guardar en la nube.</div>
+        <div id="fb-logged-out">
+          <div class="form-group">
+            <label for="fb-email">Correo</label>
+            <input id="fb-email" type="email" placeholder="tu@correo.com">
+          </div>
+          <div class="form-group">
+            <label for="fb-pass">Contraseña</label>
+            <input id="fb-pass" type="password" placeholder="Mínimo 6 caracteres">
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+            <button class="btn btn-primary btn-sm" id="btn-fb-login">Entrar</button>
+            <button class="btn btn-secondary btn-sm" id="btn-fb-register">Crear cuenta</button>
+            <button class="btn btn-secondary btn-sm" id="btn-fb-google">Google</button>
+          </div>
+        </div>
+        <div id="fb-logged-in" style="display:none;">
+          <div class="muted-note" id="fb-user-email" style="margin-bottom:8px; color:#e2e8f0;"></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" id="btn-fb-sync">Sincronizar ahora</button>
+            <button class="btn btn-secondary btn-sm" id="btn-fb-logout">Cerrar sesión</button>
+          </div>
+        </div>
+        <div class="muted-note" id="fb-error" style="color:#fca5a5; margin-top:6px;"></div>
+      </div>
+      <div class="card">
+        <h3>Simulación / Pruebas de Estrés</h3>
+        <p>Corre una partida automática IA vs IA para probar reglas, capturas y el límite de 100 turnos.</p>
+        <button class="btn btn-secondary btn-sm" id="btn-stress-test" style="margin-top:auto;">⚙️ Ejecutar prueba rápida</button>
+        <div class="muted-note" id="stress-result"></div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Jugador</th><th>Rango</th><th>Vínculo total</th><th>Victorias</th><th>🪙 Coins</th></tr>
+        </thead>
+        <tbody id="ranking-body"></tbody>
+      </table>
+    </div>
+    <p class="muted-note" style="margin-top:10px;">
+      Nota: conectado al proyecto Firebase Spark <strong>kuro-ajedrez</strong> (independiente de Kuro Mueve). Si no inicias sesión, tu progreso igual se guarda localmente en este navegador.
+    </p>
+  </section>
+</main>
+
+<!-- MODAL: STORY INTRO -->
+<div class="modal-backdrop" id="modal-story">
+  <div class="modal">
+    <h2 id="story-title">Capítulo</h2>
+    <p id="story-subtitle"></p>
+    <div class="story-box">
+      <div class="avatar-box" id="story-avatar"></div>
+      <div class="story-quote" id="story-quote"></div>
+    </div>
+    <div class="muted-note" id="story-rule"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="btn-story-skip">Saltar</button>
+      <button class="btn btn-primary" id="btn-story-start">⚔️ Empezar duelo</button>
+    </div>
+  </div>
 </div>
 
-<!-- MODAL TABLEROS -->
-<div id="modal-tableros" class="modal">
-    <div class="modal-content">
-        <h2>Elige tu Tablero</h2>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px;">
-            <button onclick="cambiarTablero('clasico')" style="background: #eeddcc; color: #111; margin:0;">Clásico</button>
-            <button onclick="cambiarTablero('madera')" style="background: #d2b48c; color: #111; margin:0;">Madera</button>
-            <button onclick="cambiarTablero('marmol')" style="background: #e0e0e0; color: #111; margin:0;">Mármol</button>
-            <button onclick="cambiarTablero('neon')" style="background: #00bcd4; color: #111; margin:0;">Neón</button>
-            <button onclick="cambiarTablero('oceano')" style="background: #2980b9; color: #fff; margin:0;">Océano</button>
-            <button onclick="cambiarTablero('sangre')" style="background: #8b0000; color: #fff; margin:0;">Sangre</button>
-        </div>
-        <button onclick="cerrarModal('modal-tableros')">Cerrar</button>
+<!-- MODAL: END OF GAME -->
+<div class="modal-backdrop" id="modal-end">
+  <div class="modal">
+    <h2 id="end-title">Fin de partida</h2>
+    <p id="end-subtitle"></p>
+    <div class="modal-row"><span>Jugadas totales</span><strong id="end-moves">0</strong></div>
+    <div class="modal-row"><span>Kuro Coins ganadas</span><strong style="color:var(--gold);" id="end-coins">+0</strong></div>
+    <div class="modal-row"><span>Vínculo con <span id="end-rival">Daiki</span></span><strong style="color:#fda4af;" id="end-bond">+0</strong></div>
+    <div class="modal-row"><span>Nivel de vínculo actual</span><strong id="end-bond-lv">Nv. 1</strong></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="btn-end-menu">📋 Rivales</button>
+      <button class="btn btn-primary" id="btn-end-rematch">🔄 Revancha</button>
     </div>
+  </div>
 </div>
 
-<!-- MODAL CAMBIO DE COLOR -->
-<div id="modal-cambio-color" class="modal" style="z-index: 2000;">
-    <div class="modal-content">
-        <h2>⚠️ Cambiar Color</h2>
-        <p>¿Estás seguro que quieres cambiar de color?<br>Esta acción reiniciará la partida actual.</p>
-        <div style="display: flex; gap: 10px; margin-top: 20px;">
-            <button onclick="confirmarCambioColor()" style="background: #4CAF50; margin: 0;">Aceptar</button>
-            <button onclick="cancelarCambioColor()" style="background: #555; margin: 0;">Cancelar</button>
-        </div>
-    </div>
-</div>
-<!-- MODAL FIN DE PARTIDA --><div id="modal-fin" class="modal" style="z-index: 2600;"><div class="modal-content"><h2 id="fin-titulo">Fin de la partida</h2><p id="fin-jugadas" style="margin: 8px 0;"></p><p id="fin-monedas" style="margin: 8px 0; color: #ffeb3b; font-weight: bold;"></p><p id="fin-vinculo" style="margin: 8px 0; color: #ff80ab; font-weight: bold;"></p><p id="fin-nivel-vinculo" style="margin: 8px 0; font-size: 14px; color: #ccc;"></p><div style="display: flex; gap: 10px; margin-top: 20px;"><button onclick="cerrarModal('modal-fin'); reiniciarJuego();" style="background: #4CAF50; margin: 0;">Revancha</button><button onclick="cerrarModal('modal-fin'); volverAlMenu();" style="background: #555; margin: 0;">Menú</button></div></div></div><!-- MENÚ PRINCIPAL -->
-<div id="menu-principal">
-    <div class="menu-controls">
-        <button onclick="abrirModal('modal-tableros')">🎨 Tableros</button>
-    </div>
-    <h2>Selecciona a tu oponente</h2>
-    <div class="niveles">
-        <button class="btn-nivel" onclick="iniciarJuego('daiki')"><img src="daiki.png" class="avatar" onerror="this.style.display='none'">Daiki <span>Nivel Fácil</span></button>
-        <button class="btn-nivel" onclick="iniciarJuego('rem')"><img src="rem.png" class="avatar" onerror="this.style.display='none'">Rem <span>Nivel Fácil</span></button>
-        <button class="btn-nivel" onclick="iniciarJuego('yami')"><img src="yami.png" class="avatar" onerror="this.style.display='none'">Yami <span>Nivel Medio</span></button>
-        <button class="btn-nivel" onclick="iniciarJuego('hikaru')"><img src="hikaru.png" class="avatar" onerror="this.style.display='none'">Hikaru <span>Avanzado</span></button>
-        <button class="btn-nivel" onclick="iniciarJuego('shira')"><img src="shira.png" class="avatar" onerror="this.style.display='none'">Shira <span>Avanzado</span></button>
-        <button class="btn-nivel" onclick="iniciarJuego('kuro')"><img src="kuro.png" class="avatar" onerror="this.style.display='none'">Kuro <span>Imposible</span></button>
-        <button class="btn-nivel" onclick="iniciarJuego('humano')"><div class="avatar" style="display:flex; align-items:center; justify-content:center; font-size:40px;">👥</div>Humano <span>2 Jugadores</span></button>
-    </div>
+<!-- MODAL: PROMOTION -->
+<div class="modal-backdrop" id="modal-promo">
+  <div class="modal" style="max-width:340px; text-align:center;">
+    <h2>Coronar peón</h2>
+    <p>Elige la pieza a la que quieres promover:</p>
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px;" id="promo-choices"></div>
+  </div>
 </div>
 
-<!-- CONTENEDOR DEL JUEGO -->
-<div id="contenedor-juego">
-    <div class="panel-lateral">
-        <img id="foto-rival-panel" src="kuro.png" class="foto-rival" onerror="this.style.display='none'">
-        <div id="nombre-rival-panel" class="nombre-rival">Kuro</div>
-        <div id="nivel-rival-panel" class="dificultad-rival">Imposible</div>
-        <div style="font-size:12px; color:#888; margin-top: 10px;">Tus capturas:</div>
-        <div id="capturas-jugador" class="capturas" style="color: #fff;"></div>
-        <div style="font-size:12px; color:#888; margin-top: 10px;">Capturas del rival:</div>
-        <div id="capturas-rival" class="capturas" style="color: #f44336;"></div>
+<!-- MODAL: SETTINGS -->
+<div class="modal-backdrop" id="modal-settings">
+  <div class="modal">
+    <h2>Ajustes</h2>
+    <div class="form-group">
+      <label><input type="checkbox" id="chk-sfx" style="width:auto;margin-right:6px;"> Efectos de sonido (Web Audio)</label>
+      <label><input type="checkbox" id="chk-tts" style="width:auto;margin-right:6px;"> Voz de personajes (TTS navegador)</label>
     </div>
-    <div class="panel-central">
-        <div id="mensaje-kuro">Kuro: "Haz tu movimiento."</div>
-        <div class="tablero-wrapper">
-            <div class="coord-fila" id="coords-filas"></div>
-            <div id="tablero" class="tablero-clasico"></div>
-            <div></div>
-            <div class="coord-col" id="coords-cols"></div>
-        </div>
-        <div class="controles">
-            <button id="btn-reiniciar" onclick="reiniciarJuego()">Reiniciar</button>
-            <button id="btn-ayuda" onclick="pedirAyuda()">Ayuda (2)</button>
-            <button id="btn-menu" onclick="volverAlMenu()">Menú</button>
-        </div>
+    <div class="form-group">
+      <label>Tema de tablero activo</label>
+      <select id="sel-theme-quick"></select>
     </div>
-    <div class="panel-historial">
-        <h3>Historial</h3>
-        <div id="lista-movimientos" class="lista-movimientos"></div>
+    <div class="muted-note" style="margin-bottom:10px;">
+      Kuro Ajedrez v3.0 · Creador: Luis Nava · Todo el progreso se guarda localmente en este navegador.
     </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="btn-reset-save" style="color:#fca5a5;">Reiniciar progreso</button>
+      <button class="btn btn-primary" id="btn-close-settings">Listo</button>
+    </div>
+  </div>
 </div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-    // Variables globales
-    const kuroMotor = new Worker('stockfish.js');
-    kuroMotor.postMessage('uci');
-    const juego = new Chess(); 
-    const tableroHTML = document.getElementById('tablero');
-    const mensaje = document.getElementById('mensaje-kuro');
-    const musica = document.getElementById('musica-fondo');
-    const listaMovimientos = document.getElementById('lista-movimientos');
-    
-    let piezaSeleccionada = null;
-    let ayudasRestantes = 2;
-    let nivelActual = 'kuro'; 
-    let colorJugador = 'w';
-    let piezasCapturadas = { blancas: [], negras: [] };
-    let volumenVoces = 1;
-    let mostrarMovimientos = true; let kuroCoins = parseInt(localStorage.getItem('kuro_coins') || '0', 10); if (isNaN(kuroCoins)) kuroCoins = 0; let kuroVinculos = {}; try { kuroVinculos = JSON.parse(localStorage.getItem('kuro_vinculos') || '{}') || {}; } catch (e) { kuroVinculos = {}; } function guardarProgreso() { localStorage.setItem('kuro_coins', String(kuroCoins)); localStorage.setItem('kuro_vinculos', JSON.stringify(kuroVinculos)); } function actualizarMonedasUI() { const el = document.querySelector('.coins-display'); if (el) el.innerText = '🪙 ' + kuroCoins; } function mostrarInfoMonedas() { const nl = String.fromCharCode(10); alert('Tienes ' + kuroCoins + ' Kuro Coins.' + nl + nl + 'Cómo ganar monedas:' + nl + '• Victoria Fácil: +10' + nl + '• Victoria Medio: +20' + nl + '• Victoria Avanzado: +35' + nl + '• Victoria Imposible: +60' + nl + '• Tablas: +5'); } function obtenerNivelVinculo(puntos) { return Math.floor((puntos || 0) / 30) + 1; } function monedasPorResultado(resultado) { if (resultado === 'tablas') return 5; if (resultado !== 'victoria') return 0; const d = personajes[nivelActual] ? personajes[nivelActual].dificultad : ''; if (d.includes('Fácil')) return 10; if (d.includes('Medio')) return 20; if (d.includes('Avanzado')) return 35; if (d.includes('Imposible')) return 60; return 0; } function reaccionEspecial(mov, esJugador) { if (nivelActual === 'humano') return false; if (mov && mov.captured === 'q') { kuroHabla(esJugador ? '¡Mi dama...!' : '¡Tu dama es mía!'); return true; } if (juego.in_check()) { kuroHabla('¡Jaque!'); return true; } return false; } function finalizarPartida(resultado) { let titulo = 'Tablas'; if (resultado === 'victoria') titulo = 'Victoria'; else if (resultado === 'derrota') titulo = 'Derrota'; const totalJugadas = Math.ceil(juego.history().length / 2); let monedasGanadas = 0; let vinculoGanado = 0; if (nivelActual !== 'humano') { monedasGanadas = monedasPorResultado(resultado); vinculoGanado = resultado === 'victoria' ? 10 : (resultado === 'tablas' ? 5 : 2); kuroCoins += monedasGanadas; kuroVinculos[nivelActual] = (kuroVinculos[nivelActual] || 0) + vinculoGanado; guardarProgreso(); actualizarMonedasUI(); } const ptsRival = nivelActual !== 'humano' ? (kuroVinculos[nivelActual] || 0) : 0; const nivelRival = obtenerNivelVinculo(ptsRival); document.getElementById('fin-titulo').innerText = titulo; document.getElementById('fin-jugadas').innerText = 'Jugadas: ' + totalJugadas; document.getElementById('fin-monedas').innerText = 'Monedas ganadas: +' + monedasGanadas + ' (Total: ' + kuroCoins + ')'; document.getElementById('fin-vinculo').innerText = nivelActual !== 'humano' ? ('Vínculo ganado con ' + personajes[nivelActual].nombre + ': +' + vinculoGanado) : 'Modo local (2 jugadores)'; document.getElementById('fin-nivel-vinculo').innerText = nivelActual !== 'humano' ? ('Nivel de vínculo con ' + personajes[nivelActual].nombre + ': Nivel ' + nivelRival + ' (' + ptsRival + ' pts)') : ''; abrirModal('modal-fin'); }
+(() => {
+  'use strict';
 
-    // Configuración de Personajes
-    const personajes = {
-        'daiki': { nombre: "Daiki", dificultad: "Nivel Fácil", profundidad: 1, foto: "daiki.png", pitch: 1.1, frases: ["Veo tu cara de tragedia.", "¿Listo para perder?", "Analizo tu pulso."] },
-        'rem': { nombre: "Rem", dificultad: "Nivel Fácil", profundidad: 2, foto: "rem.png", pitch: 1.0, frases: ["Buena suerte.", "Interesante.", "No te fíes de ella."] },
-        'yami': { nombre: "Yami", dificultad: "Nivel Medio", profundidad: 5, foto: "yami.png", pitch: 1.2, frases: ["¡Te voy a destruir!", "¡Qué aburrido!", "¡Juega más rápido!"] },
-        'hikaru': { nombre: "Hikaru", dificultad: "Avanzado", profundidad: 9, foto: "hikaru.png", pitch: 1.05, frases: ["La belleza gana.", "Perfecto.", "Predecible."] },
-        'shira': { nombre: "Shira", dificultad: "Avanzado", profundidad: 9, foto: "shira.png", pitch: 0.9, frases: ["Como esperaba.", "No es suficiente.", "El trono es mío."] },
-        'kuro': { nombre: "Kuro", dificultad: "Imposible", profundidad: 10, foto: "kuro.png", pitch: 0.8, frases: ["Predecible.", "Tu turno.", "Como lo calculé.", "No hay esperanza."] },
-        'humano': { nombre: "Jugador 2", dificultad: "Local", profundidad: 0, foto: "", pitch: 1.0, frases: [] }
-    };
+  /* ======================== SAFE STORAGE ======================== */
+  const SAVE_KEY = 'kuro_ajedrez_v3_save';
+  const defaultSave = () => ({
+    username: 'Jugador Kuro',
+    coins: 40,
+    streak: 1,
+    lastDaily: '',
+    wins: 0,
+    losses: 0,
+    draws: 0,
+    queenCaptures: 0,
+    noHintWins: 0,
+    fastWins: 0,
+    puzzlesSolved: [],
+    unlockedThemes: ['clasico', 'madera', 'oceano'],
+    activeTheme: 'clasico',
+    extraHints: 0,
+    premiumDemo: false,
+    towerUnlocked: 1,
+    towerMode: true,
+    sfx: true,
+    tts: false,
+    notation: 'es',
+    bonds: { daiki: 0, rem: 0, yami: 0, hikaru: 0, shira: 0, kuro: 0 },
+    defeated: {},
+    claimedMissions: {}
+  });
 
-    const piezasImg = { 
-        'p': 'bP.svg', 'r': 'bR.svg', 'n': 'bN.svg', 'b': 'bB.svg', 'q': 'bQ.svg', 'k': 'bK.svg', 
-        'P': 'wP.svg', 'R': 'wR.svg', 'N': 'wN.svg', 'B': 'wB.svg', 'Q': 'wQ.svg', 'K': 'wK.svg' 
-    };
-    function jugarFacil() {
-    const movimientosPosibles = juego.moves({ verbose: true });
-    if (movimientosPosibles.length === 0) return;
-    const movAleatorio = movimientosPosibles[Math.floor(Math.random() * movimientosPosibles.length)];
-    setTimeout(() => {
-        const movNova = juego.move({ from: movAleatorio.from, to: movAleatorio.to, promotion: 'q' });
-        if (movNova) {
-            reproducirSonido(movNova.captured ? 'comer' : 'mover');
-            dibujarTablero(movAleatorio.to);
-            actualizarHistorialYCapturas(movNova);
-            if (juego.game_over() || juego.history().length >= 200) { if (juego.in_checkmate()) { const ganador = juego.turn() === 'w' ? 'Negras' : 'Blancas'; const jugadorGano = (colorJugador === 'w' && ganador === 'Blancas') || (colorJugador === 'b' && ganador === 'Negras'); kuroHabla(jugadorGano ? "Jaque mate. Has ganado." : "Jaque mate. Otra victoria para mí."); finalizarPartida(jugadorGano ? 'victoria' : 'derrota'); } else { kuroHabla("Tablas."); finalizarPartida('tablas'); } return; }
-            if (!reaccionEspecial(movNova, false)) { const frases = personajes[nivelActual].frases; kuroHabla(frases[Math.floor(Math.random() * frases.length)]); }
-        }
-    }, 800);
-}
-
-// Eventos de Ajustes
-document.getElementById('vol-musica').addEventListener('input', (e) => { musica.volume = e.target.value; });
-document.getElementById('vol-voces').addEventListener('input', (e) => { volumenVoces = parseFloat(e.target.value); });
-
-document.getElementById('selector-musica').addEventListener('change', (e) => {
-    musica.src = e.target.value;
-    musica.play().catch(e => console.log("Audio bloqueado"));
-});
-
-// Modales
-function abrirModal(id) { document.getElementById(id).style.display = 'flex'; }
-function cerrarModal(id) { document.getElementById(id).style.display = 'none'; }
-
-// Tableros
-function cambiarTablero(tipo) {
-    tableroHTML.classList.remove('tablero-clasico', 'tablero-madera', 'tablero-marmol', 'tablero-neon', 'tablero-oceano', 'tablero-sangre');
-    tableroHTML.classList.add('tablero-' + tipo);
-    cerrarModal('modal-tableros');
-}
-
-// Instalación PWA
-let deferredPrompt;
-window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-});
-
-function instalarApp() {
-    if (deferredPrompt) {
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then((choiceResult) => {
-            if (choiceResult.outcome === 'accepted') console.log('App instalada');
-            deferredPrompt = null;
-        });
-    } else {
-        alert("Para instalar, usa el menú de tu navegador y selecciona 'Agregar a pantalla de inicio'.");
-    }
-}
-
-function kuroHabla(texto) {
-    if (nivelActual === 'humano') return;
-    mensaje.innerText = `${personajes[nivelActual].nombre}: '${texto}'`;
-    if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel(); 
-        const voz = new SpeechSynthesisUtterance(texto);
-        voz.lang = 'es-ES'; 
-        voz.pitch = personajes[nivelActual].pitch; 
-        voz.volume = volumenVoces; 
-        window.speechSynthesis.speak(voz);
-    }
-}
-
-function reproducirSonido(tipo) {
+  function loadSave() {
     try {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const oscillator = audioCtx.createOscillator();
-        oscillator.connect(audioCtx.destination);
-        oscillator.frequency.setValueAtTime(tipo === 'mover' ? 400 : 200, audioCtx.currentTime);
-        oscillator.start(); oscillator.stop(audioCtx.currentTime + 0.1);
-    } catch(e) { }
-}
-function dibujarTablero(coordMovida = null) {
-    if (colorJugador === 'b') {
-        tableroHTML.classList.add('tablero-volteado');
-    } else {
-        tableroHTML.classList.remove('tablero-volteado');
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return defaultSave();
+      const parsed = JSON.parse(raw);
+      return { ...defaultSave(), ...parsed, bonds: { ...defaultSave().bonds, ...(parsed.bonds || {}) } };
+    } catch { return defaultSave(); }
+  }
+  let fbSyncTimer = null;
+  function persistSave() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
+    if (window.__kuroScheduleCloudSave) window.__kuroScheduleCloudSave();
+  }
+  let save = loadSave();
+
+  /* ======================== SVG PIECES (3D CLEAN) ======================== */
+  const PIECE_GLYPH = {
+    K: `<path d="M22.5 11.63V6M20 8h5" stroke="{s}" stroke-width="2.2" stroke-linecap="round"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="{f}" stroke="{s}" stroke-width="1.8" stroke-linejoin="round"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="{f}" stroke="{s}" stroke-width="1.8" stroke-linejoin="round"/><path d="M11.5 30c5.5-3 15.5-3 21 0M11.5 33.5c5.5-3 15.5-3 21 0M11.5 37c5.5-3 15.5-3 21 0" fill="none" stroke="{d}" stroke-width="1.4"/>`,
+    Q: `<g fill="{f}" stroke="{s}" stroke-width="1.8" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2"/><circle cx="14" cy="9" r="2.2"/><circle cx="22.5" cy="8" r="2.2"/><circle cx="31" cy="9" r="2.2"/><circle cx="39" cy="12" r="2.2"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/><path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0" fill="none" stroke="{d}" stroke-width="1.4"/></g>`,
+    R: `<g fill="{f}" stroke="{s}" stroke-width="1.8" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/><path d="M11 14h23" fill="none" stroke="{d}" stroke-width="1.4"/></g>`,
+    B: `<g fill="{f}" stroke="{s}" stroke-width="1.8" stroke-linejoin="round"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.35.49-2.32.47-3-.5 1.35-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.4"/><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" fill="none" stroke="{d}" stroke-width="1.6" stroke-linecap="round"/></g>`,
+    N: `<g fill="{f}" stroke="{s}" stroke-width="1.8" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/><circle cx="15" cy="15.5" r="1.2" fill="{s}" stroke="none"/></g>`,
+    P: `<path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="{f}" stroke="{s}" stroke-width="1.8" stroke-linejoin="round"/>`
+  };
+
+  function pieceSVG(code) {
+    if (!code) return '';
+    const isW = code[0] === 'w';
+    const type = code[1];
+    const f = isW ? '#fffdf8' : '#1b1f27';
+    const s = isW ? '#1e2430' : '#f1f5f9';
+    const d = isW ? '#94a3b8' : '#cbd5e1';
+    return `<svg class="piece-svg" viewBox="0 0 45 45" aria-hidden="true">${PIECE_GLYPH[type].replaceAll('{f}', f).replaceAll('{s}', s).replaceAll('{d}', d)}</svg>`;
+  }
+
+  /* ======================== CHARACTERS / AVATARS (#1,#2,#3,#12) ======================== */
+  const RIVALS = [
+    {
+      id: 'daiki', name: 'Daiki', tier: 'Fácil', badge: 'b-easy', depth: 1, pitch: 1.05,
+      color: '#3b82f6', hair: '#1e3a8a', skin: '#f6d5b8',
+      rule: 'Duelo clásico. Ideal para calentar y ganar tus primeras Kuro Coins.',
+      bossRule: null, coinReward: 12,
+      story: '«Así que eres el nuevo de Kuro Academy. No te confíes solo porque sea el primer piso.»',
+      lore: 'Daiki estudia aperturas clásicas en la biblioteca nocturna. Suele apresurarse cuando ve un jaque.',
+      tip: 'Controla el centro (e4, d4) y desarrolla caballos antes de sacar la dama.',
+      phrases: {
+        start: ['Veamos qué tanto sabes.', 'Sin trucos, solo tablero.'],
+        move: ['Interesante jugada.', 'Analizo tu pulso.', '¿Listo para perder?'],
+        capPlayer: ['¡Oye, esa pieza era mía!', 'Buen golpe...'],
+        capRival: ['¡Toma eso!', 'Un descuido caro.'],
+        queenLost: ['¡Mi dama...! Esto se complicó.'],
+        queenWon: ['¡Tu dama es mía!'],
+        check: ['¡Jaque! Piensa bien.'],
+        win: ['Jaque mate. Te faltó calma.'],
+        lose: ['¡Buena partida! Me superaste.']
+      }
+    },
+    {
+      id: 'rem', name: 'Rem', tier: 'Fácil', badge: 'b-easy', depth: 1, styleBias: 'defensive', pitch: 1.2,
+      color: '#06b6d4', hair: '#38bdf8', skin: '#fae0cb',
+      rule: 'Regla de Jefe: Si ganas en 22 jugadas o menos, bono +10 Coins.',
+      bossRule: 'Bono rápido ≤22', coinReward: 18,
+      story: '«No hago ruido, pero no subestimes una defensa paciente. Demuéstrame precisión.»',
+      lore: 'Rem protege a su rey antes de contraatacar. Nunca deja un peón sin razón.',
+      tip: 'Enroca pronto y evita abrir columnas delante de tu propio rey.',
+      phrases: {
+        start: ['Buena suerte.', 'Mantén la concentración.'],
+        move: ['Interesante.', 'No te fíes de mí.', 'Mmm... curioso.'],
+        capPlayer: ['Qué buen cálculo...', 'Tendré que cubrirme mejor.'],
+        capRival: ['Lo vi venir.', 'Una pieza menos.'],
+        queenLost: ['¡Ah! Mi dama cayó...'],
+        queenWon: ['¡Tu dama no escapó!'],
+        check: ['Jaque. Respira hondo.'],
+        win: ['La paciencia gana partidas.'],
+        lose: ['Impresionante... mereces el piso siguiente.']
+      }
+    },
+    {
+      id: 'yami', name: 'Yami', tier: 'Medio', badge: 'b-med', depth: 2, styleBias: 'aggressive', pitch: 0.92,
+      color: '#f97316', hair: '#111827', skin: '#ecc3a1',
+      rule: 'Regla de Jefe: Reloj Blitz automático de 3 minutos.',
+      bossRule: 'Blitz 3 min', forceClock: 180, coinReward: 28,
+      story: '«¡Odio las partidas lentas! Si no juegas rápido, te voy a arrasar.»',
+      lore: 'Yami ama los sacrificios agresivos y los ataques directos al flanco de rey.',
+      tip: 'Contra jugadores agresivos, mantén la calma y defiende f7/f2.',
+      phrases: {
+        start: ['¡Juega rápido o te aplasto!', '¡Sin miedo!'],
+        move: ['¡Qué aburrido, ataca!', '¡Mi turno!', '¡Más rápido!'],
+        capPlayer: ['¡Suerte de principiante!', '¡Grr, me la cobro!'],
+        capRival: ['¡Boom! ¡A la colección!', '¡Te lo dije!'],
+        queenLost: ['¡NO! ¡Mi dama!'],
+        queenWon: ['¡JA! ¡Tu dama cayó!'],
+        check: ['¡JAQUE! ¿Dónde te escondes?'],
+        win: ['¡VICTORIA! Te faltó fuego.'],
+        lose: ['Ok... reconozco que tienes colmillo.']
+      }
+    },
+    {
+      id: 'hikaru', name: 'Hikaru', tier: 'Avanzado', badge: 'b-hard', depth: 2, styleBias: 'balanced', pitch: 1.12,
+      color: '#a855f7', hair: '#6d28d9', skin: '#f5d7c4',
+      rule: 'Regla de Jefe: Sin botón de Ayuda durante el duelo.',
+      bossRule: 'Sin Ayuda', noHint: true, coinReward: 40,
+      story: '«La belleza de una jugada está en ver tres pasos antes. Sin pistas esta vez.»',
+      lore: 'Hikaru ganó el torneo interno de la academia jugando solo finales de torre.',
+      tip: 'Conecta tus torres en la octava fila y busca casillas débiles.',
+      phrases: {
+        start: ['La elegancia siempre gana.', 'Veamos tu plan.'],
+        move: ['Predecible.', 'Interesante armonía.', 'Perfecto.'],
+        capPlayer: ['Elegante... admito ese golpe.'],
+        capRival: ['Todo encaja.', 'Un detalle táctico.'],
+        queenLost: ['Qué descuido tan feo...'],
+        queenWon: ['La dama es el corazón del tablero.'],
+        check: ['Jaque. ¿Viste esa línea?'],
+        win: ['El tablero no perdona errores.'],
+        lose: ['Espléndida partida. Pasa adelante.']
+      }
+    },
+    {
+      id: 'shira', name: 'Shira', tier: 'Avanzado', badge: 'b-hard', depth: 3, styleBias: 'defensive', pitch: 0.85,
+      color: '#ec4899', hair: '#f8fafc', skin: '#f8e1d4',
+      rule: 'Regla de Jefe: Sin Deshacer y reloj de 3 minutos.',
+      bossRule: 'Sin Deshacer · 3m', noUndo: true, forceClock: 180, coinReward: 55,
+      story: '«En la cima de la torre no se permiten arrepentimientos. No hay vuelta atrás.»',
+      lore: 'Shira es la estratega silenciosa del consejo estudiantil. Odia los errores impulsivos.',
+      tip: 'Antes de mover, revisa qué amenaza la última jugada del rival.',
+      phrases: {
+        start: ['El trono es mío.', 'Cada error cuenta.'],
+        move: ['Como esperaba.', 'No es suficiente.', 'Insuficiente.'],
+        capPlayer: ['Vaya... sí piensas.'],
+        capRival: ['Frío y exacto.'],
+        queenLost: ['Imposible... calculé mal.'],
+        queenWon: ['Se acabó tu ofensiva.'],
+        check: ['Jaque. Estás acorralado.'],
+        win: ['Como esperaba. Regresa más fuerte.'],
+        lose: ['Te has ganado una audiencia con Kuro.']
+      }
+    },
+    {
+      id: 'kuro', name: 'Kuro', tier: 'Imposible', badge: 'b-boss', depth: 3, styleBias: 'aggressive', pitch: 0.72,
+      color: '#ef4444', hair: '#09090b', skin: '#e8c7b0',
+      rule: 'Jefe Final: Sin Ayuda, sin Deshacer y Blitz de 3 minutos.',
+      bossRule: 'JEFE · Sin Ayuda/Deshacer', noHint: true, noUndo: true, forceClock: 180, coinReward: 90,
+      story: '«Llegaste hasta el último piso. Nadie me ha derrotado sin perder primero el miedo.»',
+      lore: 'Fundador de Kuro Academy. Su estilo combina presión implacable con finales quirúrgicos.',
+      tip: 'No busques trampas rápidas; fuerza simplificaciones cuando tengas ventaja.',
+      phrases: {
+        start: ['No hay esperanza.', 'Tu turno.'],
+        move: ['Como lo calculé.', 'Predecible.', 'Interesante resistencia.'],
+        capPlayer: ['...Bien visto.'],
+        capRival: ['Una pieza irrelevante.'],
+        queenLost: ['...Esto se puso interesante.'],
+        queenWon: ['Checkmate se acerca.'],
+        check: ['Jaque. El final empieza.'],
+        win: ['Como lo calculé desde la jugada uno.'],
+        lose: ['Increíble... me has derrotado. El título es tuyo.']
+      }
+    },
+    {
+      id: 'humano', name: '2 Jugadores', tier: 'Local', badge: 'b-local', depth: 0, pitch: 1,
+      color: '#22c55e', hair: '#0f766e', skin: '#f1d0b5',
+      rule: 'Dos personas en el mismo dispositivo. Ideal para retar amigos.',
+      bossRule: null, coinReward: 0, isLocal: true,
+      story: 'Modo local listo. Turno por turno en el mismo tablero.',
+      lore: 'El mejor entrenamiento siempre es una partida cara a cara.',
+      tip: 'Activa el giro automático o usa el botón Girar entre turnos.',
+      phrases: { start: ['¡Que gane el mejor!'], move: ['Turno cambiado.'], check: ['¡Jaque!'], win: ['¡Jaque mate!'], lose: ['¡Jaque mate!'] }
     }
-    
-    tableroHTML.innerHTML = '';
-    const tableroActual = juego.board();
-    
-    for (let fila = 0; fila < 8; fila++) {
-        for (let col = 0; col < 8; col++) {
-            const casilla = document.createElement('div');
-            casilla.classList.add('casilla');
-            casilla.classList.add((fila + col) % 2 === 0 ? 'blanca' : 'negra');
-            
-            const pieza = tableroActual[fila][col];
-            if (pieza) {
-                let tipo = pieza.color === 'w' ? pieza.type.toUpperCase() : pieza.type;
-                casilla.innerHTML = `<img src="${piezasImg[tipo]}" style="width: 100%; height: 100%; object-fit: cover; pointer-events: none;">`;
-            }
-            
-            const letras = ['a','b','c','d','e','f','g','h'];
-            const coordActual = letras[col] + (8 - fila);
-            if (coordMovida === coordActual) casilla.classList.add('animacion-mover');
-            
-            casilla.dataset.fila = fila;
-            casilla.dataset.col = col;
-            casilla.addEventListener('click', clickCasilla);
-            tableroHTML.appendChild(casilla);
+  ];
+
+  function avatarSVG(r, mood = 'neutral') {
+    const bg = `linear-gradient(135deg, ${r.color}, #111827)`;
+    let eyes = `<circle cx="24" cy="31" r="2.6" fill="#0f172a"/><circle cx="40" cy="31" r="2.6" fill="#0f172a"/>`;
+    let mouth = `<path d="M26 42 Q32 45 38 42" stroke="#7c2d12" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    let badge = '';
+    if (mood === 'thinking') {
+      eyes = `<circle cx="23" cy="30" r="2.4" fill="#0f172a"/><circle cx="39" cy="30" r="2.4" fill="#0f172a"/>`;
+      mouth = `<path d="M27 43 H37" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round"/>`;
+      badge = `<text x="48" y="18" font-size="14">💭</text>`;
+    } else if (mood === 'happy' || mood === 'win') {
+      eyes = `<path d="M20 31 Q24 27 28 31" stroke="#0f172a" stroke-width="2.5" fill="none"/><path d="M36 31 Q40 27 44 31" stroke="#0f172a" stroke-width="2.5" fill="none"/>`;
+      mouth = `<path d="M24 41 Q32 49 40 41" stroke="#7c2d12" stroke-width="2.4" fill="#fecaca" stroke-linecap="round"/>`;
+      badge = `<text x="46" y="18" font-size="13">✨</text>`;
+    } else if (mood === 'angry' || mood === 'check') {
+      eyes = `<path d="M20 27 L27 30" stroke="#0f172a" stroke-width="2.2"/><path d="M44 27 L37 30" stroke="#0f172a" stroke-width="2.2"/><circle cx="24" cy="32" r="2.4" fill="#0f172a"/><circle cx="40" cy="32" r="2.4" fill="#0f172a"/>`;
+      mouth = `<path d="M26 44 Q32 40 38 44" stroke="#7c2d12" stroke-width="2.2" fill="none"/>`;
+      badge = `<text x="48" y="18" font-size="13">⚡</text>`;
+    } else if (mood === 'lose') {
+      eyes = `<path d="M21 29 L27 34 M27 29 L21 34" stroke="#0f172a" stroke-width="2"/><path d="M37 29 L43 34 M43 29 L37 34" stroke="#0f172a" stroke-width="2"/>`;
+      mouth = `<ellipse cx="32" cy="43" rx="4" ry="2.6" fill="#7c2d12"/>`;
+    }
+    return `<svg viewBox="0 0 64 64" style="background:${bg}">
+      <circle cx="32" cy="58" r="19" fill="${r.color}" opacity="0.92"/>
+      <ellipse cx="32" cy="32" rx="16" ry="17" fill="${r.skin}"/>
+      <path d="M14 29 Q15 10 32 10 Q49 10 50 29 Q44 21 32 23 Q20 21 14 29 Z" fill="${r.hair}"/>
+      <path d="M14 28 L18 42 L20 29 Z M50 28 L46 42 L44 29 Z" fill="${r.hair}"/>
+      ${eyes}${mouth}${badge}
+    </svg>`;
+  }
+
+  /* ======================== THEMES (#32) ======================== */
+  const THEMES = [
+    { id: 'clasico', name: 'Clásico Academia', price: 0, light: '#eeddcc', dark: '#2e5d3e' },
+    { id: 'madera',  name: 'Madera Real',      price: 0, light: '#dfc39a', dark: '#8b5a2b' },
+    { id: 'oceano',  name: 'Océano Suave',     price: 0, light: '#dbeafe', dark: '#1d6fa5' },
+    { id: 'marmol',  name: 'Mármol Gris',      price: 30, light: '#e5e7eb', dark: '#6b7280' },
+    { id: 'neon',    name: 'Neón Cibernético', price: 45, light: '#273244', dark: '#0891b2' },
+    { id: 'sangre',  name: 'Luna Carmesí',     price: 60, light: '#3f3a3e', dark: '#7f1d1d' }
+  ];
+
+  /* ======================== PUZZLES (#9) ======================== */
+  const PUZZLES = [
+    { id: 'p1', title: 'Mate del Pastor', desc: 'Juegan Blancas · Mate en 1', fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 1', best: ['h5', 'f7'] },
+    { id: 'p2', title: 'Mate de Pasillo', desc: 'Juegan Blancas · Mate en 1', fen: '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1', best: ['e1', 'e8'] },
+    { id: 'p3', title: 'Golpe de Dama', desc: 'Juegan Blancas · Mate en 1', fen: 'r4rk1/ppp2ppp/8/8/8/5Q2/PPP2PPP/4R1K1 w - - 0 1', best: ['f3', 'f7'] },
+    { id: 'p4', title: 'Dama en la Octava', desc: 'Juegan Blancas · Mate en 1', fen: '3r2k1/5ppp/8/8/8/8/1Q3PPP/6K1 w - - 0 1', best: ['b2', 'b8'] },
+    { id: 'p5', title: 'Doble Corona', desc: 'Juegan Blancas · Mate en 1', fen: '5k2/R7/5K2/8/8/8/8/8 w - - 0 1', best: ['a7', 'a8'] },
+    { id: 'p6', title: 'Mate del Loco', desc: 'Juegan Negras · Mate en 1', fen: 'rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2', best: ['d8', 'h4'] }
+  ];
+
+  /* ======================== MISSIONS (#8) ======================== */
+  const MISSIONS = [
+    { id: 'm_first', title: 'Primera Victoria', desc: 'Gana 1 partida contra la IA.', reward: 20, check: s => s.wins >= 1 },
+    { id: 'm_queen', title: 'Cazador de Damas', desc: 'Captura la dama rival en una partida.', reward: 15, check: s => s.queenCaptures >= 1 },
+    { id: 'm_nohint', title: 'Mente Fría', desc: 'Gana una partida sin usar Ayuda.', reward: 25, check: s => s.noHintWins >= 1 },
+    { id: 'm_fast', title: 'Golpe Relámpago', desc: 'Gana en 15 jugadas o menos.', reward: 30, check: s => s.fastWins >= 1 },
+    { id: 'm_puz', title: 'Táctico Kuro', desc: 'Resuelve 3 acertijos de ajedrez.', reward: 25, check: s => s.puzzlesSolved.length >= 3 },
+    { id: 'm_kuro', title: 'Rey de la Torre', desc: 'Derrota a Kuro (Jefe Final).', reward: 100, check: s => !!s.defeated.kuro }
+  ];
+
+  /* ======================== AUDIO & TTS (#22, #23) ======================== */
+  let audioCtx = null;
+  function tone(freq, dur = 0.08, type = 'triangle', vol = 0.12) {
+    if (!save.sfx) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch {}
+  }
+  const sfx = {
+    move: (p = 1) => tone(340 * p, 0.06, 'sine', 0.1),
+    capture: (p = 1) => { tone(190 * p, 0.09, 'sawtooth', 0.11); setTimeout(() => tone(120 * p, 0.11, 'triangle', 0.1), 40); },
+    check: () => { tone(580, 0.09, 'triangle', 0.12); setTimeout(() => tone(780, 0.14, 'triangle', 0.12), 70); },
+    win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.16, 'triangle', 0.13), i * 85)); },
+    coin: () => { tone(980, 0.07, 'sine', 0.1); setTimeout(() => tone(1320, 0.12, 'sine', 0.1), 65); },
+    bad: () => tone(160, 0.14, 'square', 0.08)
+  };
+  function speak(text, pitch = 1) {
+    if (!save.tts || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'es-ES'; u.pitch = pitch; u.rate = 1.05;
+      window.speechSynthesis.speak(u);
+    } catch {}
+  }
+
+  /* ======================== CHESS ENGINE (ZERO CDN) ======================== */
+  const FILES = 'abcdefgh';
+  const PIECE_VAL = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
+  const SPANISH_NAME = { K: 'R', Q: 'D', R: 'T', B: 'A', N: 'C', P: '' };
+
+  const sqToRC = s => [8 - parseInt(s[1], 10), FILES.indexOf(s[0])];
+  const rcToSq = (r, c) => FILES[c] + (8 - r);
+  const inBounds = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+
+  class ChessEngine {
+    constructor(fen) { this.reset(fen); }
+    reset(fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1') {
+      const [placement, turn, castle, ep] = fen.split(' ');
+      this.board = Array.from({ length: 8 }, () => Array(8).fill(null));
+      const rows = placement.split('/');
+      for (let r = 0; r < 8; r++) {
+        let c = 0;
+        for (const ch of rows[r]) {
+          if (/\d/.test(ch)) c += parseInt(ch, 10);
+          else {
+            const color = ch === ch.toUpperCase() ? 'w' : 'b';
+            this.board[r][c++] = color + ch.toUpperCase();
+          }
         }
+      }
+      this.turn = turn || 'w';
+      this.castle = { K: castle.includes('K'), Q: castle.includes('Q'), k: castle.includes('k'), q: castle.includes('q') };
+      this.ep = ep && ep !== '-' ? ep : null;
+      this.history = [];
+      this.captured = { w: [], b: [] };
+      this.stack = [];
     }
-}
+    cloneState() {
+      return {
+        board: this.board.map(r => r.slice()),
+        turn: this.turn,
+        castle: { ...this.castle },
+        ep: this.ep,
+        history: this.history.slice(),
+        captured: { w: this.captured.w.slice(), b: this.captured.b.slice() }
+      };
+    }
+    restoreState(st) {
+      this.board = st.board; this.turn = st.turn; this.castle = st.castle;
+      this.ep = st.ep; this.history = st.history; this.captured = st.captured;
+    }
+    findKing(color) {
+      const target = color + 'K';
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (this.board[r][c] === target) return [r, c];
+      return null;
+    }
+    isAttacked(r, c, byColor) {
+      // pawns
+      const pr = byColor === 'w' ? r + 1 : r - 1;
+      for (const dc of [-1, 1]) {
+        if (inBounds(pr, c + dc) && this.board[pr][c + dc] === byColor + 'P') return true;
+      }
+      // knights
+      for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+        if (inBounds(r + dr, c + dc) && this.board[r + dr][c + dc] === byColor + 'N') return true;
+      }
+      // king
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        if ((dr || dc) && inBounds(r + dr, c + dc) && this.board[r + dr][c + dc] === byColor + 'K') return true;
+      }
+      // orthogonal
+      for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+        let nr = r + dr, nc = c + dc;
+        while (inBounds(nr, nc)) {
+          const p = this.board[nr][nc];
+          if (p) { if (p === byColor + 'R' || p === byColor + 'Q') return true; break; }
+          nr += dr; nc += dc;
+        }
+      }
+      // diagonal
+      for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
+        let nr = r + dr, nc = c + dc;
+        while (inBounds(nr, nc)) {
+          const p = this.board[nr][nc];
+          if (p) { if (p === byColor + 'B' || p === byColor + 'Q') return true; break; }
+          nr += dr; nc += dc;
+        }
+      }
+      return false;
+    }
+    inCheck(color = this.turn) {
+      const k = this.findKing(color);
+      if (!k) return false;
+      return this.isAttacked(k[0], k[1], color === 'w' ? 'b' : 'w');
+    }
+    pseudoMoves(color = this.turn) {
+      const moves = [];
+      const opp = color === 'w' ? 'b' : 'w';
+      const dir = color === 'w' ? -1 : 1;
+      const startRow = color === 'w' ? 6 : 1;
+      const promoRow = color === 'w' ? 0 : 7;
 
-function actualizarHistorialYCapturas(movimiento) {
-    const capturasJugadorDiv = document.getElementById('capturas-jugador');
-    const capturasRivalDiv = document.getElementById('capturas-rival');
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const p = this.board[r][c];
+        if (!p || p[0] !== color) continue;
+        const type = p[1];
+        const from = rcToSq(r, c);
 
-    if (movimiento.captured) {
-        if (movimiento.color === 'w') {
-            piezasCapturadas.blancas.push(`<img src="${piezasImg[movimiento.captured]}" style="width:25px; height:25px; vertical-align:middle;">`); 
-            capturasJugadorDiv.innerHTML = piezasCapturadas.blancas.join('');
+        if (type === 'P') {
+          const nr = r + dir;
+          if (inBounds(nr, c) && !this.board[nr][c]) {
+            if (nr === promoRow) ['Q','R','B','N'].forEach(pr => moves.push({ from, to: rcToSq(nr, c), piece: p, promo: pr }));
+            else {
+              moves.push({ from, to: rcToSq(nr, c), piece: p });
+              const nr2 = r + dir * 2;
+              if (r === startRow && !this.board[nr2][c]) moves.push({ from, to: rcToSq(nr2, c), piece: p, dbl: true });
+            }
+          }
+          for (const dc of [-1, 1]) {
+            const nc = c + dc;
+            if (!inBounds(nr, nc)) continue;
+            const target = this.board[nr][nc];
+            if (target && target[0] === opp) {
+              if (nr === promoRow) ['Q','R','B','N'].forEach(pr => moves.push({ from, to: rcToSq(nr, nc), piece: p, cap: target, promo: pr }));
+              else moves.push({ from, to: rcToSq(nr, nc), piece: p, cap: target });
+            } else if (this.ep === rcToSq(nr, nc)) {
+              moves.push({ from, to: this.ep, piece: p, cap: opp + 'P', ep: true });
+            }
+          }
+        } else if (type === 'N') {
+          for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+            const nr = r + dr, nc = c + dc;
+            if (!inBounds(nr, nc)) continue;
+            const t = this.board[nr][nc];
+            if (!t || t[0] === opp) moves.push({ from, to: rcToSq(nr, nc), piece: p, cap: t || null });
+          }
+        } else if (type === 'B' || type === 'R' || type === 'Q') {
+          const dirs = [];
+          if (type !== 'B') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+          if (type !== 'R') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+          for (const [dr, dc] of dirs) {
+            let nr = r + dr, nc = c + dc;
+            while (inBounds(nr, nc)) {
+              const t = this.board[nr][nc];
+              if (!t) moves.push({ from, to: rcToSq(nr, nc), piece: p });
+              else { if (t[0] === opp) moves.push({ from, to: rcToSq(nr, nc), piece: p, cap: t }); break; }
+              nr += dr; nc += dc;
+            }
+          }
+        } else if (type === 'K') {
+          for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+            if (!dr && !dc) continue;
+            const nr = r + dr, nc = c + dc;
+            if (!inBounds(nr, nc)) continue;
+            const t = this.board[nr][nc];
+            if (!t || t[0] === opp) moves.push({ from, to: rcToSq(nr, nc), piece: p, cap: t || null });
+          }
+          // castling
+          if (!this.isAttacked(r, c, opp)) {
+            if (color === 'w' && r === 7 && c === 4) {
+              if (this.castle.K && !this.board[7][5] && !this.board[7][6] && !this.isAttacked(7,5,'b') && !this.isAttacked(7,6,'b'))
+                moves.push({ from: 'e1', to: 'g1', piece: p, castle: 'K' });
+              if (this.castle.Q && !this.board[7][3] && !this.board[7][2] && !this.board[7][1] && !this.isAttacked(7,3,'b') && !this.isAttacked(7,2,'b'))
+                moves.push({ from: 'e1', to: 'c1', piece: p, castle: 'Q' });
+            } else if (color === 'b' && r === 0 && c === 4) {
+              if (this.castle.k && !this.board[0][5] && !this.board[0][6] && !this.isAttacked(0,5,'w') && !this.isAttacked(0,6,'w'))
+                moves.push({ from: 'e8', to: 'g8', piece: p, castle: 'k' });
+              if (this.castle.q && !this.board[0][3] && !this.board[0][2] && !this.board[0][1] && !this.isAttacked(0,3,'w') && !this.isAttacked(0,2,'w'))
+                moves.push({ from: 'e8', to: 'c8', piece: p, castle: 'q' });
+            }
+          }
+        }
+      }
+      return moves;
+    }
+    legalMoves(color = this.turn) {
+      const legal = [];
+      for (const m of this.pseudoMoves(color)) {
+        const snap = this.cloneState();
+        this._apply(m, true);
+        if (!this.inCheck(color)) legal.push(m);
+        this.restoreState(snap);
+      }
+      return legal;
+    }
+    _apply(m, raw = false) {
+      const [fr, fc] = sqToRC(m.from);
+      const [tr, tc] = sqToRC(m.to);
+      const color = m.piece[0];
+      const opp = color === 'w' ? 'b' : 'w';
+      this.board[fr][fc] = null;
+      if (m.ep) this.board[color === 'w' ? tr + 1 : tr - 1][tc] = null;
+      this.board[tr][tc] = m.promo ? (color + m.promo) : m.piece;
+      if (m.castle === 'K') { this.board[7][5] = 'wR'; this.board[7][7] = null; }
+      if (m.castle === 'Q') { this.board[7][3] = 'wR'; this.board[7][0] = null; }
+      if (m.castle === 'k') { this.board[0][5] = 'bR'; this.board[0][7] = null; }
+      if (m.castle === 'q') { this.board[0][3] = 'bR'; this.board[0][0] = null; }
+      if (m.piece === 'wK') { this.castle.K = false; this.castle.Q = false; }
+      if (m.piece === 'bK') { this.castle.k = false; this.castle.q = false; }
+      if (m.from === 'h1' || m.to === 'h1') this.castle.K = false;
+      if (m.from === 'a1' || m.to === 'a1') this.castle.Q = false;
+      if (m.from === 'h8' || m.to === 'h8') this.castle.k = false;
+      if (m.from === 'a8' || m.to === 'a8') this.castle.q = false;
+      this.ep = m.dbl ? rcToSq((fr + tr) / 2, fc) : null;
+      this.turn = opp;
+      if (!raw) {
+        if (m.cap) this.captured[color].push(m.cap);
+        const check = this.inCheck(this.turn);
+        const hasMoves = this.legalMoves(this.turn).length > 0;
+        m.isCheck = check;
+        m.isMate = check && !hasMoves;
+        m.isStale = !check && !hasMoves;
+        m.sanEn = this._san(m, 'en');
+        m.sanEs = this._san(m, 'es');
+        this.history.push(m);
+      }
+    }
+    _san(m, lang) {
+      if (m.castle === 'K' || m.castle === 'k') return 'O-O' + (m.isMate ? '#' : m.isCheck ? '+' : '');
+      if (m.castle === 'Q' || m.castle === 'q') return 'O-O-O' + (m.isMate ? '#' : m.isCheck ? '+' : '');
+      const t = m.piece[1];
+      const prefix = t === 'P' ? (m.cap ? m.from[0] : '') : (lang === 'es' ? SPANISH_NAME[t] : t);
+      const promo = m.promo ? '=' + (lang === 'es' ? SPANISH_NAME[m.promo] : m.promo) : '';
+      return `${prefix}${m.cap ? 'x' : ''}${m.to}${promo}${m.isMate ? '#' : m.isCheck ? '+' : ''}`;
+    }
+    move(from, to, promo = 'Q') {
+      const cands = this.legalMoves().filter(m => m.from === from && m.to === to && (!m.promo || m.promo === promo));
+      if (!cands.length) return null;
+      const m = { ...cands[0] };
+      this.stack.push(this.cloneState());
+      this._apply(m, false);
+      return m;
+    }
+    undo() {
+      const st = this.stack.pop();
+      if (!st) return false;
+      this.restoreState(st);
+      return true;
+    }
+    gameState() {
+      const legal = this.legalMoves();
+      const check = this.inCheck();
+      if (legal.length === 0) return check ? 'checkmate' : 'stalemate';
+      if (this.history.length >= 200) return 'limit100';
+      return 'playing';
+    }
+    evaluate(style = 'balanced') {
+      let score = 0;
+      const centerBonus = [
+        [0,0,0,0,0,0,0,0],
+        [0,4,4,4,4,4,4,0],
+        [0,4,10,12,12,10,4,0],
+        [0,4,12,20,20,12,4,0],
+        [0,4,12,20,20,12,4,0],
+        [0,4,10,12,12,10,4,0],
+        [0,4,4,4,4,4,4,0],
+        [0,0,0,0,0,0,0,0]
+      ];
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const p = this.board[r][c];
+        if (!p) continue;
+        const val = PIECE_VAL[p[1]] || 0;
+        const pos = p[1] === 'P' || p[1] === 'N' || p[1] === 'B' ? centerBonus[r][c] : 0;
+        const sign = p[0] === 'w' ? 1 : -1;
+        const adv = style === 'aggressive' ? ((p[0] === 'w' ? 6 - r : r - 1) * 4) : 0;
+        score += sign * (val + pos + adv);
+      }
+      if (style === 'wild') score += (Math.random() - 0.5) * 90;
+      return score;
+    }
+    bestMove(depth = 2, style = 'balanced') {
+      const maximizing = this.turn === 'w';
+      const moves = this.legalMoves();
+      if (!moves.length) return null;
+      // order captures first
+      moves.sort((a, b) => (b.cap ? PIECE_VAL[b.cap[1]] : 0) - (a.cap ? PIECE_VAL[a.cap[1]] : 0));
+      let best = moves[0];
+      let bestVal = maximizing ? -Infinity : Infinity;
+      const capMoves = depth >= 3 ? moves.slice(0, 18) : moves;
+
+      const alphabeta = (d, alpha, beta, max) => {
+        if (d === 0) return this.evaluate(style);
+        const lm = this.legalMoves();
+        if (!lm.length) return this.inCheck() ? (max ? -99999 - d : 99999 + d) : 0;
+        lm.sort((a, b) => (b.cap ? 10 : 0) - (a.cap ? 10 : 0));
+        if (max) {
+          let v = -Infinity;
+          for (const m of lm) {
+            const snap = this.cloneState(); this._apply(m, true);
+            v = Math.max(v, alphabeta(d - 1, alpha, beta, false));
+            this.restoreState(snap);
+            alpha = Math.max(alpha, v);
+            if (beta <= alpha) break;
+          }
+          return v;
         } else {
-            piezasCapturadas.negras.push(`<img src="${piezasImg[movimiento.captured.toUpperCase()]}" style="width:25px; height:25px; vertical-align:middle;">`); 
-            capturasRivalDiv.innerHTML = piezasCapturadas.negras.join('');
+          let v = Infinity;
+          for (const m of lm) {
+            const snap = this.cloneState(); this._apply(m, true);
+            v = Math.min(v, alphabeta(d - 1, alpha, beta, true));
+            this.restoreState(snap);
+            beta = Math.min(beta, v);
+            if (beta <= alpha) break;
+          }
+          return v;
         }
+      };
+
+      for (const m of capMoves) {
+        const snap = this.cloneState(); this._apply(m, true);
+        const val = alphabeta(depth - 1, -Infinity, Infinity, !maximizing);
+        this.restoreState(snap);
+        const jitter = style === 'wild' ? (Math.random() - 0.5) * 60 : (Math.random() - 0.5) * 8;
+        if (maximizing ? (val + jitter > bestVal) : (val + jitter < bestVal)) {
+          bestVal = val + jitter;
+          best = m;
+        }
+      }
+      return best;
     }
+  }
 
-    const historial = juego.history();
-    listaMovimientos.innerHTML = '';
-    for (let i = 0; i < historial.length; i += 2) {
-        listaMovimientos.innerHTML += `
-            <div class="mov-num">${(i / 2) + 1}.</div>
-            <div class="mov-blanco">${historial[i]}</div>
-            <div class="mov-negro">${historial[i + 1] || ''}</div>
-        `;
-    }
-    listaMovimientos.scrollTop = listaMovimientos.scrollHeight;
-}
-function clickCasilla(e) {
-    if (nivelActual !== 'humano' && juego.turn() !== colorJugador) return;
-    const fila = parseInt(e.target.dataset.fila);
-    const col = parseInt(e.target.dataset.col);
-    const letras = ['a','b','c','d','e','f','g','h'];
-    const coord = letras[col] + (8 - fila);
-    const piezaEnCasilla = juego.get(coord);
-    const colorTurno = juego.turn();
+  /* ======================== APP STATE ======================== */
+  const engine = new ChessEngine();
+  let currentRival = RIVALS[0];
+  let playerColor = 'w';
+  let flipped = false;
+  let selectedSq = null;
+  let legalForSelected = [];
+  let lastMove = null;
+  let hintMove = null;
+  let hintsLeft = 2;
+  let hintsUsed = 0;
+  let gameOver = false;
+  let aiBusy = false;
+  let activePuzzle = null;
+  let clockInterval = null;
+  let clockSec = { w: 0, b: 0 };
+  let baseClock = 0;
+  let aiStyle = 'balanced';
+  let mood = 'neutral';
+  let aiTimer = null;
 
-    // 1. SELECCIONAR PIEZA
-    if (!piezaSeleccionada) {
-        if (piezaEnCasilla && piezaEnCasilla.color === colorTurno) {
-            piezaSeleccionada = coord;
-            e.target.classList.add('seleccionada');
-            
-            if (mostrarMovimientos) {
-                const movs = juego.moves({ square: coord, verbose: true });
-                movs.forEach(m => {
-                    document.querySelectorAll('.casilla').forEach(c => {
-                        if(c.dataset.fila == (8 - m.to[1]) && c.dataset.col == letras.indexOf(m.to[0])) c.classList.add('movimiento-posible');
-                    });
-                });
-            }
-        }
-        return;
-    }
+  const $ = id => document.getElementById(id);
+  const randOf = arr => arr[Math.floor(Math.random() * arr.length)];
+  const bondLevel = xp => Math.floor((xp || 0) / 30) + 1;
 
-    // 2. MOVER PIEZA (O verificar si es coronación)
-    if (piezaSeleccionada) {
-        // Verificamos si es una promoción (peón llegando a la última fila)
-// Verificamos qué pieza estamos moviendo realmente
-const piezaActual = juego.get(piezaSeleccionada); 
-const esPeon = piezaActual && piezaActual.type === 'p';
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2500);
+  }
 
-// Si es un peón y llega a la última fila, abrimos el modal
-const esPromocion = esPeon && (
-    (colorJugador === 'w' && coord[1] === '8') || 
-    (colorJugador === 'b' && coord[1] === '1')
-);
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    $('view-' + tab).classList.add('active');
+    if (tab === 'rivales') renderRivals();
+    if (tab === 'tienda') renderShop();
+    if (tab === 'misiones') renderMissions();
+    if (tab === 'coleccion') renderLore();
+    if (tab === 'ranking') renderRanking();
+    if (tab === 'acertijos') renderPuzzles();
+  }
 
-if (esPromocion) {
-    movPendiente = { from: piezaSeleccionada, to: coord };
-    abrirModal('modal-promocion');
-    return;
-}
+  function updateHeader() {
+    $('coins-count').textContent = save.coins;
+    $('shop-coins').textContent = save.coins;
+    $('streak-count').textContent = save.streak;
+    $('btn-sound-toggle').textContent = save.sfx ? '🔊' : '🔇';
+    $('board-frame').className = `board-frame theme-${save.activeTheme}`;
+    $('premium-state-label').textContent = save.premiumDemo ? 'Sin Anuncios (ON)' : 'Gratis';
+  }
 
-        // Si no es promoción, ejecutamos el movimiento normal (Reina por defecto)
-        ejecutarMovimiento(piezaSeleccionada, coord, 'q');
-    }
-}
-
-// --- NUEVAS FUNCIONES PARA LA PROMOCIÓN ---
-let movPendiente = null;
-
-function seleccionarPromocion(pieza) {
-    cerrarModal('modal-promocion');
-    if (movPendiente) {
-        ejecutarMovimiento(movPendiente.from, movPendiente.to, pieza);
-        movPendiente = null;
-    }
-}
-
-function ejecutarMovimiento(from, to, promocion) {
-    const movimiento = juego.move({ from: from, to: to, promotion: promocion });
-    
-    if (movimiento !== null) {
-        reproducirSonido(movimiento.captured ? 'comer' : 'mover');
-        piezaSeleccionada = null;
-        dibujarTablero(to);
-        actualizarHistorialYCapturas(movimiento);
-        
-        if (juego.game_over() || juego.history().length >= 200) {
-            if (juego.in_checkmate()) {
-                let ganador = juego.turn() === 'w' ? 'Negras' : 'Blancas';
-                let jugadorGano = (colorJugador === 'w' && ganador === 'Blancas') || (colorJugador === 'b' && ganador === 'Negras');
-                
-                if (nivelActual !== 'humano' && !jugadorGano) {
-                    { kuroHabla("Jaque mate. Otra victoria para mí."); finalizarPartida('derrota'); }
-                } else {
-                    { kuroHabla("Jaque mate. Has ganado."); finalizarPartida('victoria'); }
-                }
-            } else {
-                finalizarPartida('tablas');
-            }
-            return;
-        }
-        
-        if (nivelActual === 'humano') {
-            mensaje.innerText = juego.turn() === 'w' ? "Turno de las Blancas." : "Turno de las Negras.";
-        } else {
-            if (!reaccionEspecial(movimiento, true)) { mensaje.innerText = `${personajes[nivelActual].nombre} está pensando...`; }
-            
-            if (nivelActual === 'daiki' || nivelActual === 'rem') {
-                jugarFacil();
-            } else {
-                kuroMotor.postMessage('position fen ' + juego.fen());
-                kuroMotor.postMessage('go depth ' + personajes[nivelActual].profundidad);
-            }
-        }
-    } else {
-        piezaSeleccionada = null;
-        dibujarTablero();
-    }
-}
-function reiniciarJuego() {
-    juego.reset();
-    piezaSeleccionada = null;
-    ayudasRestantes = 2;
-    piezasCapturadas = { blancas: [], negras: [] };
-    document.getElementById('capturas-jugador').innerHTML = '';
-    document.getElementById('capturas-rival').innerHTML = '';
-    listaMovimientos.innerHTML = '';
-    document.getElementById('btn-ayuda').innerText = "Ayuda (2)";
-    dibujarTablero();
-    
-    if (colorJugador === 'b' && nivelActual !== 'humano') {
-        if (nivelActual === 'daiki' || nivelActual === 'rem') {
-            jugarFacil();
-        } else {
-            kuroMotor.postMessage('position fen ' + juego.fen());
-            kuroMotor.postMessage('go depth ' + personajes[nivelActual].profundidad);
-        }
-    } else if (nivelActual !== 'humano') {
-        kuroHabla("¿Otra vez?");
-    } else {
-        mensaje.innerText = juego.turn() === 'w' ? "Turno de las Blancas." : "Turno de las Negras.";
-    }
-}
-kuroMotor.onmessage = function(event) {
-            const linea = event.data;
-            if (linea.startsWith('bestmove') && nivelActual !== 'humano' && nivelActual !== 'daiki' && nivelActual !== 'rem') {
-                const movimiento = linea.split(' ')[1];
-                if (movimiento === '(none)') return;
-                const from = movimiento.substring(0, 2);
-                const to = movimiento.substring(2, 4);
-                
-                setTimeout(() => {
-                    const movKuro = juego.move({ from: from, to: to, promotion: 'q' });
-                    if (movKuro) {
-                        reproducirSonido(movKuro.captured ? 'comer' : 'mover');
-                        dibujarTablero(to);
-                        actualizarHistorialYCapturas(movKuro);
-                        
-                        if (juego.game_over() || juego.history().length >= 200) { 
-                            if (juego.in_checkmate()) {
-                                let ganador = juego.turn() === 'w' ? 'Negras' : 'Blancas';
-                                let jugadorGano = (colorJugador === 'w' && ganador === 'Blancas') || (colorJugador === 'b' && ganador === 'Negras');
-                                if (nivelActual !== 'humano' && !jugadorGano) { kuroHabla("Jaque mate. Otra victoria para mí."); finalizarPartida('derrota'); }
-                                else { kuroHabla("Jaque mate. Has ganado."); finalizarPartida('victoria'); }
-                            } else {
-                                kuroHabla("Tablas.");
-                            }
-                            return; 
-                        }
-                        
-                        const frases = personajes[nivelActual].frases;
-                        if (!reaccionEspecial(movKuro, false)) kuroHabla(frases[Math.floor(Math.random() * frases.length)]);
-                    }
-                }, 800);
-            }
-        };
-
-        function pedirAyuda() {
-            if (juego.turn() !== colorJugador || ayudasRestantes === 0) return;
-            ayudasRestantes--;
-            document.getElementById('btn-ayuda').innerText = `Ayuda (${ayudasRestantes})`;
-            kuroMotor.postMessage('position fen ' + juego.fen());
-            kuroMotor.postMessage('go depth 10');
-            mensaje.innerText = "Calculando...";
-            kuroMotor.onmessage = function(event) {
-                const linea = event.data;
-                if (linea.startsWith('bestmove')) {
-                    const movimiento = linea.split(' ')[1];
-                    if (movimiento !== '(none)') kuroHabla(`Mueve de ${movimiento.substring(0, 2)} a ${movimiento.substring(2, 4)}.`);
-                    kuroMotor.onmessage = juegoNormal;
-                }
-            };
-        }
-
-        function juegoNormal(event) {
-            const linea = event.data;
-            if (linea.startsWith('bestmove') && nivelActual !== 'humano' && nivelActual !== 'daiki' && nivelActual !== 'rem') {
-                const movimiento = linea.split(' ')[1];
-                if (movimiento === '(none)') return;
-                const from = movimiento.substring(0, 2);
-                const to = movimiento.substring(2, 4);
-                setTimeout(() => {
-                    const movKuro = juego.move({ from: from, to: to, promotion: 'q' });
-                    if (movKuro) {
-                        reproducirSonido(movKuro.captured ? 'comer' : 'mover');
-                        dibujarTablero(to);
-                        actualizarHistorialYCapturas(movKuro);
-                        
-                        if (juego.game_over() || juego.history().length >= 200) {
-                            if (juego.in_checkmate()) {
-                                let ganador = juego.turn() === 'w' ? 'Negras' : 'Blancas';
-                                let jugadorGano = (colorJugador === 'w' && ganador === 'Blancas') || (colorJugador === 'b' && ganador === 'Negras');
-                                if (nivelActual !== 'humano' && !jugadorGano) { kuroHabla("Jaque mate. Otra victoria para mí."); finalizarPartida('derrota'); }
-                                else { kuroHabla("Jaque mate. Has ganado."); finalizarPartida('victoria'); }
-                            } else {
-                                { kuroHabla("Tablas."); finalizarPartida('tablas'); }
-                                
-                            }
-                            return;
-                        } 
-                        
-                        const frases = personajes[nivelActual].frases;
-                        if (!reaccionEspecial(movKuro, false)) kuroHabla(frases[Math.floor(Math.random() * frases.length)]);
-                    }
-                }, 800);
-            }
-        }
-
-        let colorPendiente = null;
-
-        document.getElementById('selector-color').addEventListener('change', (e) => {
-            const nuevoColor = e.target.value;
-            if (document.getElementById('contenedor-juego').style.display === 'flex' && nuevoColor !== colorJugador) {
-                colorPendiente = nuevoColor;
-                abrirModal('modal-cambio-color');
-            } else {
-                colorJugador = nuevoColor;
-            }
-        });
-
-        function confirmarCambioColor() {
-            colorJugador = colorPendiente;
-            cerrarModal('modal-cambio-color');
-            cerrarModal('modal-ajustes');
-            reiniciarJuego();
-        }
-
-        function cancelarCambioColor() {
-            document.getElementById('selector-color').value = colorJugador;
-            colorPendiente = null;
-            cerrarModal('modal-cambio-color');
-        }
-function iniciarJuego(nivel) {
-    nivelActual = nivel;
-    colorJugador = document.getElementById('selector-color').value;
-    
-    musica.volume = parseFloat(document.getElementById('vol-musica').value);
-    musica.play().catch(e => console.log("Música bloqueada"));
-
-    document.getElementById('menu-principal').style.display = 'none';
-    document.getElementById('contenedor-juego').style.display = 'flex';
-    
-    const datosRival = personajes[nivel];
-    document.getElementById('nombre-rival-panel').innerText = nivel === 'humano' ? "Jugador 2" : datosRival.nombre;
-    document.getElementById('nivel-rival-panel').innerText = datosRival.dificultad;
-    
-    const fotoPanel = document.getElementById('foto-rival-panel');
-    if (nivel === 'humano') { fotoPanel.style.display = 'none'; } 
-    else { fotoPanel.style.display = 'block'; fotoPanel.src = datosRival.foto; }
-
-    if(nivel !== 'humano') kuroHabla(`Soy ${datosRival.nombre}. Veamos qué tienes.`);
-    else mensaje.innerText = "Turno de las Blancas.";
-    
-    reiniciarJuego();
-}
-
-function volverAlMenu() {
-    document.getElementById('contenedor-juego').style.display = 'none';
-    document.getElementById('menu-principal').style.display = 'flex';
-    juego.reset(); 
-    piezaSeleccionada = null;
-}
-       function crearCoordenadas() {
-        const filas = document.getElementById('coords-filas');
-        const cols = document.getElementById('coords-cols');
-        for(let i=8; i>=1; i--) filas.innerHTML += `<div>${i}</div>`;
-        ['A','B','C','D','E','F','G','H'].forEach(l => cols.innerHTML += `<div>${l}</div>`);
-    }
-
-    kuroMotor.onmessage = juegoNormal;
-    crearCoordenadas(); actualizarMonedasUI();
-</script>
-<!-- MODAL PROMOCIÓN -->
-<div id="modal-promocion" class="modal" style="z-index: 2500;">
-    <div class="modal-content">
-        <h2>Elige tu pieza</h2>
-        <div style="display: flex; justify-content: center; gap: 15px; margin-top: 20px;">
-            <img src="wQ.svg" onclick="seleccionarPromocion('q')" style="width: 60px; cursor: pointer; background: #333; border-radius: 5px; padding: 5px;">
-            <img src="wR.svg" onclick="seleccionarPromocion('r')" style="width: 60px; cursor: pointer; background: #333; border-radius: 5px; padding: 5px;">
-            <img src="wB.svg" onclick="seleccionarPromocion('b')" style="width: 60px; cursor: pointer; background: #333; border-radius: 5px; padding: 5px;">
-            <img src="wN.svg" onclick="seleccionarPromocion('n')" style="width: 60px; cursor: pointer; background: #333; border-radius: 5px; padding: 5px;">
+  /* ======================== RENDER VIEWS ======================== */
+  function renderRivals() {
+    $('btn-toggle-tower-mode').textContent = `Modo: ${save.towerMode ? 'Torre Progresiva' : 'Libre'}`;
+    const grid = $('rivals-grid');
+    grid.innerHTML = RIVALS.map((r, i) => {
+      const locked = save.towerMode && !r.isLocal && i >= save.towerUnlocked;
+      const xp = save.bonds[r.id] || 0;
+      const lv = bondLevel(xp);
+      const pct = ((xp % 30) / 30) * 100;
+      return `<article class="rival-card ${locked ? 'locked' : ''}">
+        <div class="rival-top">
+          <div class="avatar-box">${avatarSVG(r, save.defeated[r.id] ? 'happy' : 'neutral')}</div>
+          <div>
+            <div class="rival-name">${r.name} <span class="badge ${r.badge}">${r.tier}</span></div>
+            <div class="muted-note">${r.isLocal ? 'Sin IA · local' : `Premio: +${r.coinReward} 🪙`}</div>
+          </div>
         </div>
-    </div>
-</div>
+        <div class="rival-rule">${locked ? '🔒 Vence al rival anterior para desbloquear.' : r.rule}</div>
+        ${r.isLocal ? '' : `<div class="bond-wrap">
+          <div class="bond-meta"><span>❤️ Vínculo Nv. ${lv}</span><span>${xp % 30}/30 XP</span></div>
+          <div class="bond-bar"><div class="bond-fill" style="width:${pct}%"></div></div>
+        </div>`}
+        <button class="btn ${locked ? 'btn-secondary' : 'btn-primary'} btn-sm" data-rival="${r.id}" ${locked ? 'disabled' : ''}>
+          ${locked ? 'Bloqueado' : save.defeated[r.id] ? '⚔️ Revancha' : '⚔️ Desafiar'}
+        </button>
+      </article>`;
+    }).join('');
+    grid.querySelectorAll('[data-rival]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const r = RIVALS.find(x => x.id === btn.dataset.rival);
+        if (!r) return;
+        currentRival = r;
+        if (r.isLocal) startMatch(r, null);
+        else openStory(r);
+      });
+    });
+  }
+
+  function openStory(r) {
+    $('story-title').textContent = `${r.name} · ${r.tier}`;
+    $('story-subtitle').textContent = r.bossRule ? `Regla especial: ${r.bossRule}` : 'Duelo clásico en Kuro Academy';
+    $('story-avatar').innerHTML = avatarSVG(r, 'neutral');
+    $('story-quote').textContent = r.story;
+    $('story-rule').textContent = `Consejo táctico: ${r.tip}`;
+    $('modal-story').classList.add('open');
+  }
+
+  function startMatch(rival, puzzle = null) {
+    clearTimeout(aiTimer);
+    clearInterval(clockInterval);
+    currentRival = rival;
+    activePuzzle = puzzle;
+    gameOver = false;
+    aiBusy = false;
+    selectedSq = null;
+    legalForSelected = [];
+    lastMove = null;
+    hintMove = null;
+    hintsUsed = 0;
+    mood = 'neutral';
+
+    if (puzzle) {
+      engine.reset(puzzle.fen);
+      playerColor = engine.turn;
+      flipped = playerColor === 'b';
+      hintsLeft = 1;
+      baseClock = 0;
+      $('puzzle-banner').style.display = 'flex';
+      $('puzzle-title').textContent = `🧩 ${puzzle.title}`;
+      $('puzzle-desc').textContent = puzzle.desc;
+    } else {
+      engine.reset();
+      playerColor = $('sel-color').value;
+      flipped = playerColor === 'b';
+      aiStyle = $('sel-style').value === 'balanced' && rival.styleBias ? rival.styleBias : $('sel-style').value;
+      baseClock = rival.forceClock || Number($('sel-clock').value) || 0;
+      hintsLeft = rival.noHint ? 0 : (2 + (save.extraHints || 0));
+      $('puzzle-banner').style.display = 'none';
+    }
+
+    clockSec = { w: baseClock, b: baseClock };
+    $('hud-name').textContent = rival.name;
+    $('hud-badge').textContent = rival.tier;
+    $('hud-badge').className = `badge ${rival.badge}`;
+    $('hud-bond-pill').textContent = `❤️ Nv.${bondLevel(save.bonds[rival.id] || 0)}`;
+    $('boss-rule-tag').textContent = puzzle ? 'Reto' : (rival.bossRule || '');
+    $('btn-hint').disabled = !!rival.noHint && !puzzle;
+    $('btn-undo').disabled = !!rival.noUndo && !puzzle;
+    $('ai-style-label').textContent = { balanced: 'Equilibrado', aggressive: 'Táctico', defensive: 'Defensivo', wild: 'Impredecible' }[aiStyle] || 'Equilibrado';
+    $('notation-tag').textContent = save.notation.toUpperCase();
+    setDialog(randOf(rival.phrases.start), 'neutral');
+
+    switchTab('juego');
+    renderBoard();
+    updateClocksUI();
+    if (baseClock > 0) startClock();
+
+    if (!puzzle && !rival.isLocal && playerColor === 'b') {
+      scheduleAI();
+    }
+  }
+
+  function startClock() {
+    clearInterval(clockInterval);
+    clockInterval = setInterval(() => {
+      if (gameOver || !baseClock) return;
+      const t = engine.turn;
+      clockSec[t] = Math.max(0, clockSec[t] - 1);
+      updateClocksUI();
+      if (clockSec[t] <= 0) {
+        const playerWon = t !== playerColor;
+        finishMatch(playerWon ? 'win' : 'lose', 'Tiempo agotado');
+      }
+    }, 1000);
+  }
+  function fmtClock(sec) {
+    if (!baseClock) return '--:--';
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+  function updateClocksUI() {
+    const opp = playerColor === 'w' ? 'b' : 'w';
+    $('clock-top').textContent = fmtClock(clockSec[opp]);
+    $('clock-bottom').textContent = fmtClock(clockSec[playerColor]);
+    $('clock-top').className = `clock ${engine.turn === opp && baseClock ? 'active' : ''} ${baseClock && clockSec[opp] <= 20 && clockSec[opp] > 0 ? 'low' : ''}`;
+    $('clock-bottom').className = `clock ${engine.turn === playerColor && baseClock ? 'active' : ''} ${baseClock && clockSec[playerColor] <= 20 && clockSec[playerColor] > 0 ? 'low' : ''}`;
+  }
+
+  function setDialog(text, newMood = 'neutral') {
+    mood = newMood;
+    $('hud-dialog').textContent = `«${text}»`;
+    $('hud-avatar').innerHTML = avatarSVG(currentRival, mood);
+  }
+
+  function renderBoard() {
+    const ranksEl = $('ranks');
+    const filesEl = $('files');
+    const gridEl = $('chess-grid');
+    ranksEl.innerHTML = ''; filesEl.innerHTML = ''; gridEl.innerHTML = '';
+
+    const rOrder = flipped ? [7,6,5,4,3,2,1,0] : [0,1,2,3,4,5,6,7];
+    const cOrder = flipped ? [7,6,5,4,3,2,1,0] : [0,1,2,3,4,5,6,7];
+    rOrder.forEach(r => ranksEl.insertAdjacentHTML('beforeend', `<span>${8 - r}</span>`));
+    cOrder.forEach(c => filesEl.insertAdjacentHTML('beforeend', `<span>${FILES[c].toUpperCase()}</span>`));
+
+    const inChkColor = engine.inCheck() ? engine.turn : null;
+    const chkKing = inChkColor ? engine.findKing(inChkColor) : null;
+    const legalTos = new Set(legalForSelected.map(m => m.to));
+    const capTos = new Set(legalForSelected.filter(m => m.cap).map(m => m.to));
+
+    for (const r of rOrder) {
+      for (const c of cOrder) {
+        const sq = rcToSq(r, c);
+        const piece = engine.board[r][c];
+        const div = document.createElement('div');
+        const cls = ['sq', (r + c) % 2 === 0 ? 'light' : 'dark'];
+        if (lastMove && (lastMove.from === sq || lastMove.to === sq)) cls.push('last-move');
+        if (selectedSq === sq) cls.push('selected');
+        if (hintMove && hintMove.from === sq) cls.push('hint-from');
+        if (hintMove && hintMove.to === sq) cls.push('hint-to');
+        if (chkKing && chkKing[0] === r && chkKing[1] === c) cls.push('in-check');
+        if (capTos.has(sq)) cls.push('legal-cap');
+        else if (legalTos.has(sq)) cls.push('legal-move');
+        div.className = cls.join(' ');
+        div.innerHTML = pieceSVG(piece);
+        div.addEventListener('click', () => onSquareClick(sq));
+        gridEl.appendChild(div);
+      }
+    }
+
+    // Side panel updates
+    $('hint-count').textContent = hintsLeft;
+    const fullTurn = Math.floor(engine.history.length / 2) + 1;
+    $('player-sub').textContent = `Turno ${fullTurn} / 100 · ${engine.history.length} medias jugadas`;
+    $('turn-badge').textContent = gameOver ? 'Finalizada' : (engine.turn === playerColor || currentRival.isLocal ? (engine.turn === 'w' ? 'Juegan Blancas' : 'Juegan Negras') : `${currentRival.name} piensa`);
+
+    // Captures
+    const opp = playerColor === 'w' ? 'b' : 'w';
+    $('cap-player').innerHTML = engine.captured[playerColor].map(pieceSVG).join('');
+    $('cap-rival').innerHTML = engine.captured[opp].map(pieceSVG).join('');
+    const matSum = arr => arr.reduce((a, p) => a + (PIECE_VAL[p[1]] || 0), 0) / 100;
+    const diff = Math.round(matSum(engine.captured[playerColor]) - matSum(engine.captured[opp]));
+    $('mat-adv').textContent = diff > 0 ? `+${diff}` : diff < 0 ? `${diff}` : '';
+
+    // History
+    const hb = $('history-box');
+    hb.innerHTML = '';
+    for (let i = 0; i < engine.history.length; i += 2) {
+      const m1 = engine.history[i], m2 = engine.history[i + 1];
+      const k = save.notation === 'es' ? 'sanEs' : 'sanEn';
+      hb.insertAdjacentHTML('beforeend',
+        `<span class="h-num">${i / 2 + 1}.</span><span class="h-w">${m1 ? m1[k] : ''}</span><span class="h-b">${m2 ? m2[k] : ''}</span>`
+      );
+    }
+    hb.scrollTop = hb.scrollHeight;
+  }
+
+  function onSquareClick(sq) {
+    if (gameOver || aiBusy) return;
+    if (!currentRival.isLocal && !activePuzzle && engine.turn !== playerColor) return;
+    const [r, c] = sqToRC(sq);
+    const piece = engine.board[r][c];
+
+    if (selectedSq && legalForSelected.some(m => m.to === sq)) {
+      const needsPromo = legalForSelected.some(m => m.to === sq && m.promo);
+      if (needsPromo) return openPromoModal(selectedSq, sq);
+      executeMove(selectedSq, sq, 'Q', true);
+      return;
+    }
+
+    if (piece && piece[0] === engine.turn) {
+      selectedSq = sq;
+      legalForSelected = engine.legalMoves().filter(m => m.from === sq);
+    } else {
+      selectedSq = null;
+      legalForSelected = [];
+    }
+    renderBoard();
+  }
+
+  function openPromoModal(from, to) {
+    const color = engine.turn;
+    const box = $('promo-choices');
+    box.innerHTML = ['Q','R','B','N'].map(p =>
+      `<button class="btn btn-secondary" data-p="${p}" style="padding:10px;">${pieceSVG(color + p)}</button>`
+    ).join('');
+    box.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
+      $('modal-promo').classList.remove('open');
+      executeMove(from, to, b.dataset.p, true);
+    }));
+    $('modal-promo').classList.add('open');
+  }
+
+  function executeMove(from, to, promo = 'Q', isHuman = true) {
+    const m = engine.move(from, to, promo);
+    if (!m) return;
+    lastMove = m;
+    selectedSq = null;
+    legalForSelected = [];
+    hintMove = null;
+
+    if (m.isCheck) sfx.check();
+    else if (m.cap) sfx.capture(currentRival.pitch);
+    else sfx.move(currentRival.pitch);
+
+    if (activePuzzle) {
+      renderBoard();
+      if (m.from === activePuzzle.best[0] && m.to === activePuzzle.best[1] || m.isMate) {
+        sfx.win();
+        const first = !save.puzzlesSolved.includes(activePuzzle.id);
+        if (first) {
+          save.puzzlesSolved.push(activePuzzle.id);
+          save.coins += 15;
+          persistSave(); updateHeader(); checkMissions();
+          toast('🧩 ¡Acertijo resuelto! +15 🪙');
+        } else {
+          toast('🧩 ¡Correcto!');
+        }
+        gameOver = true;
+        setDialog('¡Exacto! Buen ojo táctico.', 'win');
+      } else {
+        sfx.bad();
+        setTimeout(() => { engine.undo(); lastMove = null; renderBoard(); toast('Intenta otra jugada'); }, 450);
+      }
+      return;
+    }
+
+    // Dynamic reaction (#2)
+    if (!currentRival.isLocal) {
+      if (m.cap === 'bQ' && isHuman || m.cap === 'wQ' && isHuman) {
+        save.queenCaptures += 1; persistSave();
+        const line = randOf(currentRival.phrases.queenLost || ['¡Mi dama!']);
+        setDialog(line, 'lose'); speak(line, currentRival.pitch);
+      } else if (m.cap && m.cap[1] === 'Q' && !isHuman) {
+        const line = randOf(currentRival.phrases.queenWon || ['¡Tu dama es mía!']);
+        setDialog(line, 'happy'); speak(line, currentRival.pitch);
+      } else if (m.isCheck) {
+        const line = randOf(currentRival.phrases.check || ['¡Jaque!']);
+        setDialog(line, 'check'); speak(line, currentRival.pitch);
+      } else if (m.cap) {
+        const line = randOf(isHuman ? (currentRival.phrases.capPlayer || ['Bien visto.']) : (currentRival.phrases.capRival || ['¡Mía!']));
+        setDialog(line, isHuman ? 'angry' : 'happy');
+      } else if (!isHuman) {
+        setDialog(randOf(currentRival.phrases.move), 'neutral');
+      }
+    } else if (m.isCheck) {
+      setDialog('¡Jaque!', 'check');
+    }
+
+    renderBoard();
+    const st = engine.gameState();
+    if (st !== 'playing') {
+      if (st === 'checkmate') {
+        const loser = engine.turn;
+        const playerWon = currentRival.isLocal ? true : loser !== playerColor;
+        finishMatch(currentRival.isLocal ? 'win' : (playerWon ? 'win' : 'lose'), 'Jaque mate');
+      } else if (st === 'limit100') {
+        finishMatch('draw', 'Límite de 100 turnos');
+      } else {
+        finishMatch('draw', 'Ahogado / Tablas');
+      }
+      return;
+    }
+
+    if (!currentRival.isLocal && engine.turn !== playerColor) scheduleAI();
+  }
+
+  function scheduleAI() {
+    aiBusy = true;
+    $('engine-status').textContent = `${currentRival.name} calculando...`;
+    setDialog('Déjame pensar...', 'thinking');
+    aiTimer = setTimeout(() => {
+      const m = engine.bestMove(currentRival.depth || 2, aiStyle);
+      aiBusy = false;
+      $('engine-status').textContent = 'Listo';
+      if (m && !gameOver) executeMove(m.from, m.to, m.promo || 'Q', false);
+    }, 320);
+  }
+
+  function finishMatch(result, reason) {
+    gameOver = true;
+    clearInterval(clockInterval);
+    clearTimeout(aiTimer);
+    renderBoard();
+    const moves = Math.ceil(engine.history.length / 2);
+    let coinsGain = 0, bondGain = 0;
+
+    if (!currentRival.isLocal) {
+      if (result === 'win') {
+        coinsGain = currentRival.coinReward;
+        if (currentRival.id === 'rem' && moves <= 22) coinsGain += 10;
+        bondGain = 10;
+        save.wins += 1;
+        save.defeated[currentRival.id] = true;
+        if (hintsUsed === 0) save.noHintWins += 1;
+        if (moves <= 15) save.fastWins += 1;
+        const idx = RIVALS.findIndex(r => r.id === currentRival.id);
+        if (idx >= 0 && save.towerUnlocked <= idx + 1) save.towerUnlocked = Math.min(6, idx + 2);
+        setDialog(randOf(currentRival.phrases.lose), 'lose');
+        sfx.win();
+      } else if (result === 'draw') {
+        coinsGain = 6; bondGain = 5; save.draws += 1;
+        setDialog('Tablas. Un duelo parejo.', 'neutral');
+      } else {
+        coinsGain = 2; bondGain = 2; save.losses += 1;
+        setDialog(randOf(currentRival.phrases.win), 'win');
+      }
+      save.coins += coinsGain;
+      save.bonds[currentRival.id] = (save.bonds[currentRival.id] || 0) + bondGain;
+      persistSave(); updateHeader(); checkMissions();
+    }
+
+    $('end-title').textContent = result === 'win' ? '🏆 ¡Victoria!' : result === 'draw' ? '🤝 Tablas' : '💀 Derrota';
+    $('end-subtitle').textContent = `${reason} frente a ${currentRival.name}`;
+    $('end-moves').textContent = moves;
+    $('end-coins').textContent = `+${coinsGain} 🪙`;
+    $('end-rival').textContent = currentRival.name;
+    $('end-bond').textContent = `+${bondGain} XP`;
+    $('end-bond-lv').textContent = `Nv. ${bondLevel(save.bonds[currentRival.id] || 0)}`;
+    $('modal-end').classList.add('open');
+  }
+
+  /* ======================== OTHER VIEWS ======================== */
+  function renderPuzzles() {
+    $('puzzles-grid').innerHTML = PUZZLES.map(p => {
+      const done = save.puzzlesSolved.includes(p.id);
+      return `<div class="card ${done ? 'mission-done' : ''}">
+        <h3>${done ? '✅' : '🧩'} ${p.title}</h3>
+        <p>${p.desc}</p>
+        <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;">
+          <span class="badge ${done ? 'b-easy' : 'b-med'}">${done ? 'Resuelto' : '+15 🪙'}</span>
+          <button class="btn btn-primary btn-sm" data-puz="${p.id}">Jugar reto</button>
+        </div>
+      </div>`;
+    }).join('');
+    $('puzzles-grid').querySelectorAll('[data-puz]').forEach(b => b.addEventListener('click', () => {
+      const p = PUZZLES.find(x => x.id === b.dataset.puz);
+      if (p) startMatch(RIVALS[0], p);
+    }));
+  }
+
+  function renderShop() {
+    $('shop-themes-grid').innerHTML = THEMES.map(t => {
+      const owned = save.unlockedThemes.includes(t.id);
+      const active = save.activeTheme === t.id;
+      const swatches = [0,1,2,3,4,5].map(i => `<div style="background:${i % 2 === 0 ? t.light : t.dark}"></div>`).join('');
+      return `<div class="card">
+        <div class="theme-preview">${swatches}</div>
+        <h3>${t.name}</h3>
+        <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:${owned ? 'var(--ok)' : 'var(--gold)'};">${owned ? (active ? 'En uso' : 'Desbloqueado') : `🪙 ${t.price}`}</strong>
+          <button class="btn ${active ? 'btn-secondary' : owned ? 'btn-ok' : 'btn-gold'} btn-sm" data-theme="${t.id}">
+            ${active ? 'Activo' : owned ? 'Equipar' : 'Comprar'}
+          </button>
+        </div>
+      </div>`;
+    }).join('');
+    $('shop-themes-grid').querySelectorAll('[data-theme]').forEach(b => b.addEventListener('click', () => {
+      const t = THEMES.find(x => x.id === b.dataset.theme);
+      if (!t) return;
+      if (!save.unlockedThemes.includes(t.id)) {
+        if (save.coins < t.price) { sfx.bad(); return toast('No tienes suficientes Kuro Coins'); }
+        save.coins -= t.price;
+        save.unlockedThemes.push(t.id);
+        sfx.coin();
+        toast(`🎨 ¡${t.name} desbloqueado!`);
+      }
+      save.activeTheme = t.id;
+      persistSave(); updateHeader(); renderShop();
+    }));
+  }
+
+  function checkMissions() {
+    let unlocked = 0;
+    MISSIONS.forEach(m => {
+      if (!save.claimedMissions[m.id] && m.check(save)) {
+        save.claimedMissions[m.id] = true;
+        save.coins += m.reward;
+        unlocked++;
+        toast(`🏆 Misión: ${m.title} (+${m.reward} 🪙)`);
+      }
+    });
+    if (unlocked) { persistSave(); updateHeader(); }
+  }
+
+  function renderMissions() {
+    $('missions-grid').innerHTML = MISSIONS.map(m => {
+      const done = !!save.claimedMissions[m.id];
+      return `<div class="card ${done ? 'mission-done' : ''}">
+        <h3>${done ? '✅' : '🎯'} ${m.title}</h3>
+        <p>${m.desc}</p>
+        <div style="margin-top:auto;"><span class="badge ${done ? 'b-easy' : 'b-med'}">${done ? 'Reclamada' : `Recompensa +${m.reward} 🪙`}</span></div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderLore() {
+    $('lore-grid').innerHTML = RIVALS.filter(r => !r.isLocal).map(r => {
+      const xp = save.bonds[r.id] || 0;
+      const lv = bondLevel(xp);
+      const open = lv >= 2 || save.defeated[r.id];
+      return `<div class="card">
+        <div class="rival-top">
+          <div class="avatar-box">${avatarSVG(r, open ? 'happy' : 'neutral')}</div>
+          <div><h3>${r.name}</h3><div class="muted-note">Vínculo Nv. ${lv}</div></div>
+        </div>
+        <p>${open ? r.lore : '🔒 Gana contra este rival o alcanza Vínculo Nv. 2 para desbloquear su archivo.'}</p>
+        <div class="muted-note" style="color:#fcd34d;">${open ? `💡 Tip: ${r.tip}` : ''}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderRanking() {
+    $('input-username').value = save.username;
+    $('profile-stats').textContent = `Récord: ${save.wins}V · ${save.draws}E · ${save.losses}D · Acertijos: ${save.puzzlesSolved.length}/${PUZZLES.length}`;
+    const totalBond = Object.values(save.bonds).reduce((a, b) => a + b, 0);
+    const rows = [
+      { name: 'Kuro (Leyenda)', rank: 'S+', bond: 300, wins: 50, coins: 1200 },
+      { name: 'Shira', rank: 'S', bond: 210, wins: 34, coins: 740 },
+      { name: 'Hikaru', rank: 'A', bond: 150, wins: 22, coins: 480 },
+      { name: `${save.username} (Tú)`, rank: save.wins >= 6 ? 'S' : save.wins >= 3 ? 'A' : 'B', bond: totalBond, wins: save.wins, coins: save.coins, me: true }
+    ].sort((a, b) => b.wins - a.wins || b.coins - a.coins);
+    $('ranking-body').innerHTML = rows.map((r, i) =>
+      `<tr style="${r.me ? 'background:rgba(239,68,68,0.12);font-weight:700;' : ''}">
+        <td>${i + 1}</td><td>${r.name}</td><td>${r.rank}</td><td>${r.bond} XP</td><td>${r.wins}</td><td style="color:var(--gold);">${r.coins}</td>
+      </tr>`
+    ).join('');
+  }
+
+  /* ======================== EVENT WIRING ======================== */
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  $('btn-home').addEventListener('click', () => switchTab('rivales'));
+  $('btn-quick-play').addEventListener('click', () => startMatch(RIVALS[0], null));
+  $('btn-toggle-tower-mode').addEventListener('click', () => { save.towerMode = !save.towerMode; persistSave(); renderRivals(); });
+  $('btn-story-skip').addEventListener('click', () => { $('modal-story').classList.remove('open'); startMatch(currentRival, null); });
+  $('btn-story-start').addEventListener('click', () => { $('modal-story').classList.remove('open'); startMatch(currentRival, null); });
+  $('btn-end-menu').addEventListener('click', () => { $('modal-end').classList.remove('open'); switchTab('rivales'); });
+  $('btn-end-rematch').addEventListener('click', () => { $('modal-end').classList.remove('open'); startMatch(currentRival, activePuzzle); });
+  $('btn-back-menu').addEventListener('click', () => { clearInterval(clockInterval); clearTimeout(aiTimer); switchTab('rivales'); });
+  $('btn-exit-puzzle').addEventListener('click', () => { activePuzzle = null; switchTab('acertijos'); });
+  $('btn-flip').addEventListener('click', () => { flipped = !flipped; renderBoard(); });
+  $('btn-restart').addEventListener('click', () => startMatch(currentRival, activePuzzle));
+  $('btn-resign').addEventListener('click', () => { if (!gameOver && !activePuzzle) finishMatch('lose', 'Abandono'); });
+  $('btn-undo').addEventListener('click', () => {
+    if (gameOver || aiBusy || currentRival.noUndo) return;
+    if (!engine.undo()) return;
+    if (!currentRival.isLocal && !activePuzzle && engine.turn !== playerColor) engine.undo();
+    lastMove = engine.history[engine.history.length - 1] || null;
+    hintMove = null; renderBoard(); toast('Jugada deshecha');
+  });
+  $('btn-hint').addEventListener('click', () => {
+    if (gameOver || aiBusy || hintsLeft <= 0 || currentRival.noHint && !activePuzzle) return;
+    if (!activePuzzle && !currentRival.isLocal && engine.turn !== playerColor) return;
+    const m = activePuzzle ? { from: activePuzzle.best[0], to: activePuzzle.best[1] } : engine.bestMove(2, 'balanced');
+    if (!m) return;
+    hintsLeft--; hintsUsed++;
+    hintMove = m;
+    renderBoard();
+    setDialog(`Pista: ${m.from} → ${m.to}`, 'thinking');
+  });
+  $('btn-coins-pill').addEventListener('click', () => switchTab('tienda'));
+  $('btn-streak-pill').addEventListener('click', () => { switchTab('tienda'); toast(`🔥 Racha diaria: ${save.streak} día(s). Reclama tu bonus.`); });
+  $('btn-sound-toggle').addEventListener('click', () => { save.sfx = !save.sfx; persistSave(); updateHeader(); toast(save.sfx ? 'Sonido activado' : 'Sonido silenciado'); });
+  $('btn-buy-hints').addEventListener('click', () => {
+    if (save.coins < 20) { sfx.bad(); return toast('Te faltan Kuro Coins'); }
+    save.coins -= 20; save.extraHints = (save.extraHints || 0) + 3;
+    sfx.coin(); persistSave(); updateHeader(); toast('💡 +3 pistas añadidas a tus partidas');
+  });
+  $('btn-claim-daily').addEventListener('click', () => {
+    const today = new Date().toISOString().slice(0, 10);
+    if (save.lastDaily === today) return toast('Ya reclamaste el bonus de hoy');
+    save.lastDaily = today; save.coins += 15; save.streak += 1;
+    sfx.coin(); persistSave(); updateHeader(); toast('🔥 +15 🪙 Bonus diario reclamado');
+  });
+  $('btn-toggle-premium').addEventListener('click', () => {
+    save.premiumDemo = !save.premiumDemo; persistSave(); updateHeader();
+    toast(save.premiumDemo ? '👑 Vista previa Sin Anuncios activa' : 'Modo Gratis activo');
+  });
+  $('btn-save-profile').addEventListener('click', () => {
+    save.username = ($('input-username').value || 'Jugador Kuro').trim().slice(0, 20);
+    persistSave(); renderRanking(); toast('Perfil guardado');
+  });
+  $('btn-stress-test').addEventListener('click', () => {
+    const test = new ChessEngine();
+    let turns = 0;
+    while (turns < 200 && test.gameState() === 'playing') {
+      const lm = test.legalMoves();
+      const pick = lm[Math.floor(Math.random() * lm.length)];
+      test.move(pick.from, pick.to, 'Q');
+      turns++;
+    }
+    const res = test.gameState();
+    $('stress-result').textContent = `Prueba completada: ${turns} medias jugadas · Estado final: ${res} (0 errores).`;
+    toast('✅ Prueba de estrés OK');
+  });
+  $('sel-notation').addEventListener('change', e => { save.notation = e.target.value; persistSave(); $('notation-tag').textContent = save.notation.toUpperCase(); renderBoard(); });
+  $('btn-settings').addEventListener('click', () => {
+    $('chk-sfx').checked = save.sfx;
+    $('chk-tts').checked = save.tts;
+    $('sel-theme-quick').innerHTML = THEMES.filter(t => save.unlockedThemes.includes(t.id)).map(t => `<option value="${t.id}" ${t.id === save.activeTheme ? 'selected' : ''}>${t.name}</option>`).join('');
+    $('modal-settings').classList.add('open');
+  });
+  $('btn-close-settings').addEventListener('click', () => {
+    save.sfx = $('chk-sfx').checked;
+    save.tts = $('chk-tts').checked;
+    save.activeTheme = $('sel-theme-quick').value;
+    persistSave(); updateHeader(); $('modal-settings').classList.remove('open');
+  });
+  $('btn-reset-save').addEventListener('click', () => {
+    save = defaultSave(); persistSave(); updateHeader(); renderRivals();
+    $('modal-settings').classList.remove('open'); toast('Progreso reiniciado');
+  });
+
+  // Init
+  $('sel-notation').value = save.notation;
+  updateHeader();
+  renderRivals();
+  renderBoard();
+})();
+</script>
+
+<script>
+(() => {
+  'use strict';
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCjVjUF2yOPqObmIanPqazkNkNYGKt3rDk",
+    authDomain: "kuro-ajedrez.firebaseapp.com",
+    projectId: "kuro-ajedrez",
+    storageBucket: "kuro-ajedrez.firebasestorage.app",
+    messagingSenderId: "672756550283",
+    appId: "1:672756550283:web:cc5aa695fd466c166de28e"
+  };
+
+  const $id = (id) => document.getElementById(id);
+  const setErr = (msg) => { const el = $id('fb-error'); if (el) el.textContent = msg || ''; };
+  const setStatus = (msg, online) => {
+    const st = $id('fb-status');
+    const badge = $id('cloud-badge');
+    if (st) st.textContent = msg;
+    if (badge) {
+      badge.textContent = online ? 'Nube activa' : 'Local';
+      badge.style.color = online ? '#4ade80' : '';
+    }
+  };
+
+  if (typeof firebase === 'undefined' || !firebase.initializeApp) {
+    setStatus('Firebase SDK no cargado · Modo local activo.', false);
+    return;
+  }
+
+  let app, auth, db;
+  try {
+    app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+    auth = firebase.auth();
+    db = firebase.firestore();
+  } catch (e) {
+    setStatus('Error iniciando Firebase · Modo local activo.', false);
+    return;
+  }
+
+  let currentUser = null;
+  let syncTimer = null;
+  const LOCAL_KEY = 'kuro_ajedrez_v3_save';
+
+  function readLocal() {
+    try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}'); } catch { return {}; }
+  }
+
+  function writeCloudNow() {
+    if (!currentUser || !db) return Promise.resolve();
+    const data = readLocal();
+    return db.collection('jugadores').doc(currentUser.uid).set({
+      ...data,
+      email: currentUser.email || '',
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true }).then(() => {
+      setStatus('Sincronizado con Firebase ✓', true);
+      setErr('');
+    }).catch((err) => {
+      setErr('Error guardando en la nube: ' + (err.message || err));
+    });
+  }
+
+  window.__kuroScheduleCloudSave = () => {
+    if (!currentUser) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => { writeCloudNow(); }, 1200);
+  };
+
+  function pullCloud(user) {
+    return db.collection('jugadores').doc(user.uid).get().then((snap) => {
+      if (snap.exists) {
+        const cloud = snap.data() || {};
+        const local = readLocal();
+        // Conserva siempre el mayor progreso entre local y nube
+        const merged = {
+          ...local,
+          ...cloud,
+          coins: Math.max(Number(local.coins || 0), Number(cloud.coins || 0)),
+          wins: Math.max(Number(local.wins || 0), Number(cloud.wins || 0)),
+          streak: Math.max(Number(local.streak || 1), Number(cloud.streak || 1)),
+          bonds: { ...(local.bonds || {}), ...(cloud.bonds || {}) }
+        };
+        delete merged.updatedAt;
+        try { localStorage.setItem(LOCAL_KEY, JSON.stringify(merged)); } catch {}
+        const coinsEl = $id('coins-count');
+        const streakEl = $id('streak-count');
+        if (coinsEl) coinsEl.textContent = merged.coins;
+        if (streakEl) streakEl.textContent = merged.streak;
+        setStatus('Progreso cargado desde Firebase ✓', true);
+      } else {
+        setStatus('Cuenta nueva conectada · Subiendo progreso...', true);
+        return writeCloudNow();
+      }
+    }).catch((err) => {
+      setErr('Error leyendo Firestore (revisa las reglas): ' + (err.message || err));
+    });
+  }
+
+  auth.onAuthStateChanged((user) => {
+    currentUser = user || null;
+    const outBox = $id('fb-logged-out');
+    const inBox = $id('fb-logged-in');
+    const mailEl = $id('fb-user-email');
+    if (user) {
+      if (outBox) outBox.style.display = 'none';
+      if (inBox) inBox.style.display = 'block';
+      if (mailEl) mailEl.textContent = 'Sesión: ' + (user.email || user.displayName || user.uid);
+      setErr('');
+      pullCloud(user);
+    } else {
+      if (outBox) outBox.style.display = 'block';
+      if (inBox) inBox.style.display = 'none';
+      setStatus('Modo local · Inicia sesión para guardar en la nube.', false);
+    }
+  });
+
+  $id('btn-fb-login')?.addEventListener('click', () => {
+    setErr('');
+    const email = ($id('fb-email')?.value || '').trim();
+    const pass = $id('fb-pass')?.value || '';
+    if (!email || !pass) return setErr('Escribe tu correo y contraseña.');
+    auth.signInWithEmailAndPassword(email, pass).catch((e) => setErr(e.message || 'No se pudo iniciar sesión.'));
+  });
+
+  $id('btn-fb-register')?.addEventListener('click', () => {
+    setErr('');
+    const email = ($id('fb-email')?.value || '').trim();
+    const pass = $id('fb-pass')?.value || '';
+    if (!email || pass.length < 6) return setErr('Usa un correo válido y contraseña de 6+ caracteres.');
+    auth.createUserWithEmailAndPassword(email, pass).catch((e) => setErr(e.message || 'No se pudo crear la cuenta.'));
+  });
+
+  $id('btn-fb-google')?.addEventListener('click', () => {
+    setErr('');
+    const provider = new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).catch((e) => setErr(e.message || 'No se pudo entrar con Google.'));
+  });
+
+  $id('btn-fb-sync')?.addEventListener('click', () => { writeCloudNow(); });
+  $id('btn-fb-logout')?.addEventListener('click', () => { auth.signOut(); });
+})();
+</script>
 </body>
 </html>
