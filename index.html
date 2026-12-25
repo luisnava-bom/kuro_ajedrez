@@ -359,7 +359,8 @@
   .theme-clasico { --light-sq: #eeddcc; --dark-sq: #2e5d3e; --frame: #3e2723; }
   .theme-madera  { --light-sq: #dfc39a; --dark-sq: #8b5a2b; --frame: #462a13; }
   .theme-marmol  { --light-sq: #e5e7eb; --dark-sq: #6b7280; --frame: #2c313b; }
-  .theme-neon    { --light-sq: #273244; --dark-sq: #0891b2; --frame: #0f172a; }
+  .theme-neon    { --light-sq: #e0f2fe; --dark-sq: #0284c7; --frame: #0f172a; }
+  .theme-neon .piece-svg { filter: drop-shadow(0 0 3px rgba(0,0,0,0.85)); }
   .theme-oceano  { --light-sq: #dbeafe; --dark-sq: #1d6fa5; --frame: #102a43; }
   .theme-sangre  { --light-sq: #3f3a3e; --dark-sq: #7f1d1d; --frame: #260d0d; }
 
@@ -858,7 +859,7 @@
     towerUnlocked: 1,
     towerMode: true,
     sfx: true,
-    tts: false,
+    tts: true,
     notation: 'es',
     bonds: { daiki: 0, rem: 0, yami: 0, hikaru: 0, shira: 0, kuro: 0 },
     defeated: {},
@@ -1033,6 +1034,16 @@
       phrases: { start: ['¡Que gane el mejor!'], move: ['Turno cambiado.'], check: ['¡Jaque!'], win: ['¡Jaque mate!'], lose: ['¡Jaque mate!'] }
     }
   ];
+
+  window.__kuroAvatarFallback = (img, id, mood) => {
+    const r = (typeof RIVALS !== 'undefined' ? RIVALS.find(x => x.id === id) : null);
+    if (!r || !img.parentElement) return;
+    img.parentElement.innerHTML = avatarSVG(r, mood || 'neutral');
+  };
+  function avatarImg(r, mood = 'neutral') {
+    const src = `${r.id}.png`;
+    return `<img src="${src}" alt="${r.name}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;" onerror="this.onerror=null;window.__kuroAvatarFallback(this,'${r.id}','${mood}')">`;
+  }
 
   function avatarSVG(r, mood = 'neutral') {
     const bg = `linear-gradient(135deg, ${r.color}, #111827)`;
@@ -1511,7 +1522,7 @@
       const pct = ((xp % 30) / 30) * 100;
       return `<article class="rival-card ${locked ? 'locked' : ''}">
         <div class="rival-top">
-          <div class="avatar-box">${avatarSVG(r, save.defeated[r.id] ? 'happy' : 'neutral')}</div>
+          <div class="avatar-box">${avatarImg(r, save.defeated[r.id] ? 'happy' : 'neutral')}</div>
           <div>
             <div class="rival-name">${r.name} <span class="badge ${r.badge}">${r.tier}</span></div>
             <div class="muted-note">${r.isLocal ? 'Sin IA · local' : `Premio: +${r.coinReward} 🪙`}</div>
@@ -1541,7 +1552,7 @@
   function openStory(r) {
     $('story-title').textContent = `${r.name} · ${r.tier}`;
     $('story-subtitle').textContent = r.bossRule ? `Regla especial: ${r.bossRule}` : 'Duelo clásico en Kuro Academy';
-    $('story-avatar').innerHTML = avatarSVG(r, 'neutral');
+    $('story-avatar').innerHTML = avatarImg(r, 'neutral');
     $('story-quote').textContent = r.story;
     $('story-rule').textContent = `Consejo táctico: ${r.tip}`;
     $('modal-story').classList.add('open');
@@ -1631,7 +1642,7 @@
   function setDialog(text, newMood = 'neutral') {
     mood = newMood;
     $('hud-dialog').textContent = `«${text}»`;
-    $('hud-avatar').innerHTML = avatarSVG(currentRival, mood);
+    $('hud-avatar').innerHTML = avatarImg(currentRival, mood);
   }
 
   function renderBoard() {
@@ -1943,7 +1954,7 @@
       const open = lv >= 2 || save.defeated[r.id];
       return `<div class="card">
         <div class="rival-top">
-          <div class="avatar-box">${avatarSVG(r, open ? 'happy' : 'neutral')}</div>
+          <div class="avatar-box">${avatarImg(r, open ? 'happy' : 'neutral')}</div>
           <div><h3>${r.name}</h3><div class="muted-note">Vínculo Nv. ${lv}</div></div>
         </div>
         <p>${open ? r.lore : '🔒 Gana contra este rival o alcanza Vínculo Nv. 2 para desbloquear su archivo.'}</p>
@@ -2057,6 +2068,7 @@
   $('sel-notation').value = save.notation;
   updateHeader();
   renderRivals();
+  engine.reset();
   renderBoard();
 })();
 </script>
@@ -2111,13 +2123,25 @@
   function writeCloudNow() {
     if (!currentUser || !db) return Promise.resolve();
     const data = readLocal();
-    return db.collection('jugadores').doc(currentUser.uid).set({
+    const bondsTotal = Object.values(data.bonds || {}).reduce((a, b) => a + Number(b || 0), 0);
+    const p1 = db.collection('jugadores').doc(currentUser.uid).set({
       ...data,
       email: currentUser.email || '',
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    }, { merge: true }).then(() => {
+    }, { merge: true });
+    // Colección pública sin correos para el Ranking Global
+    const p2 = db.collection('ranking').doc(currentUser.uid).set({
+      username: data.username || 'Jugador Kuro',
+      wins: Number(data.wins || 0),
+      coins: Number(data.coins || 0),
+      bondTotal: bondsTotal,
+      rango: Number(data.wins || 0) >= 15 ? 'S' : Number(data.wins || 0) >= 8 ? 'A' : Number(data.wins || 0) >= 3 ? 'B' : 'C',
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true }).catch(() => {});
+    return Promise.all([p1, p2]).then(() => {
       setStatus('Sincronizado con Firebase ✓', true);
       setErr('');
+      cargarRankingGlobal();
     }).catch((err) => {
       setErr('Error guardando en la nube: ' + (err.message || err));
     });
@@ -2199,6 +2223,21 @@
     auth.signInWithPopup(provider).catch((e) => setErr(e.message || 'No se pudo entrar con Google.'));
   });
 
+  function cargarRankingGlobal() {
+    if (!db) return;
+    const body = $id('ranking-body');
+    if (!body) return;
+    db.collection('ranking').orderBy('wins', 'desc').limit(20).get().then((snap) => {
+      if (snap.empty) return;
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      body.innerHTML = snap.docs.map((doc, i) => {
+        const r = doc.data() || {};
+        return `<tr><td>${i + 1}</td><td>${esc(r.username || 'Jugador Kuro')}</td><td>${esc(r.rango || 'C')}</td><td>${Number(r.bondTotal || 0)}</td><td>${Number(r.wins || 0)}</td><td>${Number(r.coins || 0)}</td></tr>`;
+      }).join('');
+    }).catch(() => {});
+  }
+  window.__kuroCargarRankingGlobal = cargarRankingGlobal;
+  cargarRankingGlobal();
   $id('btn-fb-sync')?.addEventListener('click', () => { writeCloudNow(); });
   $id('btn-fb-logout')?.addEventListener('click', () => { auth.signOut(); });
 })();
