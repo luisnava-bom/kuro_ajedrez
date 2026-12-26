@@ -1,0 +1,20 @@
+{
+  "name": "Kuro Ajedrez — Torneo de Estrategia",
+  "short_name": "Kuro Ajedrez",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1116",
+  "theme_color": "#0f1116",
+  "icons": [
+    {
+      "src": "kuro-icono-V2.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "kuro-icono-V2.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
