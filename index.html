@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Kuro Ajedrez v3.2 — Torneo de Estrategia</title>
+<title>Kuro Ajedrez v3.3 — Torneo de Estrategia</title>
 <meta name="theme-color" content="#0f1116">
 <link rel="icon" type="image/png" href="kuro-icono-V2.png">
 <link rel="apple-touch-icon" href="kuro-icono-V2.png">
@@ -498,7 +498,7 @@
     <div class="brand-logo">♛</div>
     <div class="brand-text">
       <div class="brand-title">Kuro Academy</div>
-      <div class="brand-sub">Kuro Ajedrez v3.0 · <span id="cloud-badge">Local</span></div>
+      <div class="brand-sub">Kuro Ajedrez v3.3 · Torneo de Estrategia · <span id="cloud-badge">Local</span></div>
     </div>
   </div>
   <div class="top-actions">
@@ -678,16 +678,48 @@
     <div class="grid-cards" id="shop-themes-grid"></div>
     <div class="grid-cards" style="margin-top:12px;">
       <div class="card">
-        <h3>💡 Pack +3 Pistas de Ayuda</h3>
-        <p>Suma pistas extra para partidas difíciles (se guardan en tu cuenta local).</p>
+        <h3>💡 Pack +3 Ayudas (Pistas)</h3>
+        <p>Cada día tienes 2 gratis. Compra extras para partidas difíciles.</p>
         <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:center;">
-          <strong style="color:var(--gold);">🪙 20</strong>
+          <strong style="color:var(--gold);">🪙 45</strong>
           <button class="btn btn-gold btn-sm" id="btn-buy-hints">Comprar</button>
         </div>
       </div>
       <div class="card">
+        <h3>↩️ Pack +3 Deshacer</h3>
+        <p>Cada día tienes 2 gratis (máx. 2 usos por partida). Compra extras aquí.</p>
+        <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:var(--gold);">🪙 45</strong>
+          <button class="btn btn-gold btn-sm" id="btn-buy-undos">Comprar</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🧰 Cofre Táctico (+10 y +10)</h3>
+        <p>Ahórrate Coins: +10 Ayudas y +10 Deshacer de una vez.</p>
+        <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:var(--gold);">🪙 120</strong>
+          <button class="btn btn-gold btn-sm" id="btn-buy-bundle">Comprar</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>✨ Doble Coins (x2)</h3>
+        <p>Duplica las Kuro Coins de tu próxima victoria en la Torre.</p>
+        <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:var(--gold);">🪙 80</strong>
+          <button class="btn btn-gold btn-sm" id="btn-buy-double">Comprar</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🖼️ Marco de Perfil Dorado</h3>
+        <p>Destaca tu nombre con insignia dorada en el Ranking de la Academia.</p>
+        <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:var(--gold);" id="gold-frame-label">🪙 150</strong>
+          <button class="btn btn-gold btn-sm" id="btn-buy-frame">Comprar</button>
+        </div>
+      </div>
+      <div class="card">
         <h3>⚡ Bonus Diario de Coins</h3>
-        <p>Reclama tu recompensa diaria y mantén encendida la racha de Kuro Academy.</p>
+        <p>Reclama tu recompensa diaria y mantén tu racha consecutiva.</p>
         <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:center;">
           <strong style="color:var(--ok);">+15 🪙</strong>
           <button class="btn btn-ok btn-sm" id="btn-claim-daily">Reclamar</button>
@@ -702,6 +734,7 @@
         </div>
       </div>
     </div>
+    <p class="muted-note" id="shop-quota-status" style="margin-top:10px;"></p>
   </section>
 
   <!-- VIEW: MISIONES -->
@@ -875,7 +908,7 @@
       <select id="sel-theme-quick"></select>
     </div>
     <div class="muted-note" style="margin-bottom:10px;">
-      Kuro Ajedrez v3.0 · Creador: Luis Nava · Todo el progreso se guarda localmente en este navegador.
+      Kuro Ajedrez v3.3 · Creador: Luis Nava · Todo el progreso se guarda localmente en este navegador.
     </div>
     <div class="modal-actions">
       <button class="btn btn-secondary" id="btn-reset-save" style="color:#fca5a5;">Reiniciar progreso</button>
@@ -895,8 +928,15 @@
   const defaultSave = () => ({
     username: 'Jugador Kuro',
     coins: 40,
-    streak: 1,
+    streak: 0,
     lastDaily: '',
+    quotaDate: '',
+    dailyHints: 2,
+    dailyUndos: 2,
+    extraUndos: 0,
+    doubleCoinsBuff: 0,
+    goldFrame: false,
+    music: true,
     wins: 0,
     losses: 0,
     draws: 0,
@@ -979,150 +1019,6 @@
       }
     },
     {
-      id: 'rem', name: 'Rem', tier: 'Fácil', badge: 'b-easy', depth: 1, styleBias: 'defensive', pitch: 1.2,
-      color: '#06b6d4', hair: '#38bdf8', skin: '#fae0cb',
-      rule: 'Regla de Jefe: Si ganas en 22 jugadas o menos, bono +10 Coins.',
-      bossRule: 'Bono rápido ≤22', coinReward: 18,
-      story: '«No hago ruido, pero no subestimes una defensa paciente. Demuéstrame precisión.»',
-      lore: 'Rem protege a su rey antes de contraatacar. Nunca deja un peón sin razón.',
-      tip: 'Enroca pronto y evita abrir columnas delante de tu propio rey.',
-      phrases: {
-        start: ['Buena suerte.', 'Mantén la concentración.'],
-        move: ['Interesante.', 'No te fíes de mí.', 'Mmm... curioso.'],
-        capPlayer: ['Qué buen cálculo...', 'Tendré que cubrirme mejor.'],
-        capRival: ['Lo vi venir.', 'Una pieza menos.'],
-        queenLost: ['¡Ah! Mi dama cayó...'],
-        queenWon: ['¡Tu dama no escapó!'],
-        check: ['Jaque. Respira hondo.'],
-        win: ['La paciencia gana partidas.'],
-        lose: ['Impresionante... mereces el piso siguiente.']
-      }
-    },
-    {
-      id: 'yami', name: 'Yami', tier: 'Medio', badge: 'b-med', depth: 2, styleBias: 'aggressive', pitch: 0.92,
-      color: '#f97316', hair: '#111827', skin: '#ecc3a1',
-      rule: 'Regla de Jefe: Reloj Blitz automático de 3 minutos.',
-      bossRule: 'Blitz 3 min', forceClock: 180, coinReward: 28,
-      story: '«¡Odio las partidas lentas! Si no juegas rápido, te voy a arrasar.»',
-      lore: 'Yami ama los sacrificios agresivos y los ataques directos al flanco de rey.',
-      tip: 'Contra jugadores agresivos, mantén la calma y defiende f7/f2.',
-      phrases: {
-        start: ['¡Juega rápido o te aplasto!', '¡Sin miedo!'],
-        move: ['¡Qué aburrido, ataca!', '¡Mi turno!', '¡Más rápido!'],
-        capPlayer: ['¡Suerte de principiante!', '¡Grr, me la cobro!'],
-        capRival: ['¡Boom! ¡A la colección!', '¡Te lo dije!'],
-        queenLost: ['¡NO! ¡Mi dama!'],
-        queenWon: ['¡JA! ¡Tu dama cayó!'],
-        check: ['¡JAQUE! ¿Dónde te escondes?'],
-        win: ['¡VICTORIA! Te faltó fuego.'],
-        lose: ['Ok... reconozco que tienes colmillo.']
-      }
-    },
-    {
-      id: 'hikaru', name: 'Hikaru', tier: 'Avanzado', badge: 'b-hard', depth: 2, styleBias: 'balanced', pitch: 1.12,
-      color: '#a855f7', hair: '#6d28d9', skin: '#f5d7c4',
-      rule: 'Regla de Jefe: Sin botón de Ayuda durante el duelo.',
-      bossRule: 'Sin Ayuda', noHint: true, coinReward: 40,
-      story: '«La belleza de una jugada está en ver tres pasos antes. Sin pistas esta vez.»',
-      lore: 'Hikaru ganó el torneo interno de la academia jugando solo finales de torre.',
-      tip: 'Conecta tus torres en la octava fila y busca casillas débiles.',
-      phrases: {
-        start: ['La elegancia siempre gana.', 'Veamos tu plan.'],
-        move: ['Predecible.', 'Interesante armonía.', 'Perfecto.'],
-        capPlayer: ['Elegante... admito ese golpe.'],
-        capRival: ['Todo encaja.', 'Un detalle táctico.'],
-        queenLost: ['Qué descuido tan feo...'],
-        queenWon: ['La dama es el corazón del tablero.'],
-        check: ['Jaque. ¿Viste esa línea?'],
-        win: ['El tablero no perdona errores.'],
-        lose: ['Espléndida partida. Pasa adelante.']
-      }
-    },
-    {
-      id: 'shira', name: 'Shira', tier: 'Avanzado', badge: 'b-hard', depth: 3, styleBias: 'defensive', pitch: 0.85,
-      color: '#ec4899', hair: '#f8fafc', skin: '#f8e1d4',
-      rule: 'Regla de Jefe: Sin Deshacer y reloj de 3 minutos.',
-      bossRule: 'Sin Deshacer · 3m', noUndo: true, forceClock: 180, coinReward: 55,
-      story: '«En la cima de la torre no se permiten arrepentimientos. No hay vuelta atrás.»',
-      lore: 'Shira es la estratega silenciosa del consejo estudiantil. Odia los errores impulsivos.',
-      tip: 'Antes de mover, revisa qué amenaza la última jugada del rival.',
-      phrases: {
-        start: ['El trono es mío.', 'Cada error cuenta.'],
-        move: ['Como esperaba.', 'No es suficiente.', 'Insuficiente.'],
-        capPlayer: ['Vaya... sí piensas.'],
-        capRival: ['Frío y exacto.'],
-        queenLost: ['Imposible... calculé mal.'],
-        queenWon: ['Se acabó tu ofensiva.'],
-        check: ['Jaque. Estás acorralado.'],
-        win: ['Como esperaba. Regresa más fuerte.'],
-        lose: ['Te has ganado una audiencia con Kuro.']
-      }
-    },
-    {
-      id: 'kuro', name: 'Kuro', tier: 'Imposible', badge: 'b-boss', depth: 3, styleBias: 'aggressive', pitch: 0.72,
-      color: '#ef4444', hair: '#09090b', skin: '#e8c7b0',
-      rule: 'Jefe Final: Sin Ayuda, sin Deshacer y Blitz de 3 minutos.',
-      bossRule: 'JEFE · Sin Ayuda/Deshacer', noHint: true, noUndo: true, forceClock: 180, coinReward: 90,
-      story: '«Llegaste hasta el último piso. Nadie me ha derrotado sin perder primero el miedo.»',
-      lore: 'Fundador de Kuro Academy. Su estilo combina presión implacable con finales quirúrgicos.',
-      tip: 'No busques trampas rápidas; fuerza simplificaciones cuando tengas ventaja.',
-      phrases: {
-        start: ['No hay esperanza.', 'Tu turno.'],
-        move: ['Como lo calculé.', 'Predecible.', 'Interesante resistencia.'],
-        capPlayer: ['...Bien visto.'],
-        capRival: ['Una pieza irrelevante.'],
-        queenLost: ['...Esto se puso interesante.'],
-        queenWon: ['Checkmate se acerca.'],
-        check: ['Jaque. El final empieza.'],
-        win: ['Como lo calculé desde la jugada uno.'],
-        lose: ['Increíble... me has derrotado. El título es tuyo.']
-      }
-    },
-    {
-      id: 'genko', name: 'Genko Goro', tier: 'Jefe Final', badge: 'b-boss', depth: 3, forceClock: 120, pitch: 0.85,
-      group: 'boss',
-      color: '#9333ea', hair: '#1e1b4b', skin: '#e6c2a5',
-      rule: 'Jefe Final: Reloj relámpago de 2 minutos. Premio: 150 🪙 + tablero Obsidiana.',
-      bossRule: 'Reloj 2 min', coinReward: 150, unlockTheme: 'obsidiana',
-      chapter: 'Jefe Final I · El Guardián del Reloj',
-      story: '«En este tablero el tiempo es tan letal como la dama. Tienes dos minutos para demostrar que mereces seguir.»',
-      lore: 'Genko Goro dirige el cronómetro del Torneo de Estrategia. Nunca pierde por tiempo y presiona con ataques rápidos.',
-      tip: 'No gastes más de 5 segundos en jugadas obvias de apertura. Mantén tu rey seguro antes del medio juego.',
-      phrases: {
-        start: ['Dos minutos en el reloj. ¡Corre!', 'Sin tiempo para dudar.'],
-        move: ['Tic, tac...', '¡Más rápido!', 'El reloj no perdona.'],
-        capPlayer: ['¡Buen reflejo!', 'Eso me costó valioso tiempo.'],
-        capRival: ['Demasiado lento.', '¡Menos defensas!'],
-        queenLost: ['¡Mi dama cayó por tu velocidad!'],
-        queenWon: ['¡El pánico te hizo regalar la dama!'],
-        check: ['¡Jaque! Mira el reloj.'],
-        win: ['Se acabó el tiempo. Vuelve más rápido.'],
-        lose: ['Increíble pulso... el tablero Obsidiana es tuyo.']
-      }
-    },
-    {
-      id: 'raijin', name: 'Raijin Tomoe', tier: 'Jefe Final', badge: 'b-boss', depth: 4, noHint: true, noUndo: true, pitch: 0.8,
-      group: 'boss',
-      color: '#e11d48', hair: '#09090b', skin: '#f1d0b5',
-      rule: 'Jefe Final: Sin Ayuda ni Deshacer (Stockfish Nv. 4). Premio: 250 🪙 + Archivo Kuro.',
-      bossRule: 'Sin Ayuda / Deshacer', coinReward: 250, unlockArchive: true,
-      chapter: 'Jefe Final II · El Maestro de la Tormenta',
-      story: '«Aquí no hay segundas oportunidades ni pistas. Solo tu mente contra la mía.»',
-      lore: 'Raijin Tomoe guarda el Archivo Kuro secreto del Torneo. Su estilo es implacable y calcula cada táctica sin concesiones.',
-      tip: 'Verifica siempre las amenazas de tu rival antes de mover: aquí no puedes deshacer.',
-      phrases: {
-        start: ['Que hable tu cálculo puro.', 'Sin red de seguridad.'],
-        move: ['Impredecible.', 'Interesante resistencia.', 'Sigue el ritmo.'],
-        capPlayer: ['Un corte limpio.', 'Reconozco ese golpe.'],
-        capRival: ['No puedes deshacer ese error.', '¡Precisión absoluta!'],
-        queenLost: ['¡Imposible! ¡Mi dama!'],
-        queenWon: ['El duelo termina cuando cae la dama.'],
-        check: ['¡Jaque! Sostén la calma.'],
-        win: ['La tormenta no perdona errores.'],
-        lose: ['Has superado la prueba... el Archivo Kuro ahora es tuyo.']
-      }
-    },
-    {
       id: 'mei', name: 'Mei Fujiwara', tier: 'Fácil', badge: 'b-easy', depth: 1, styleBias: 'defensive', pitch: 1.18,
       group: 't2',
       color: '#ec4899', hair: '#4a044e', skin: '#fde4cf',
@@ -1164,6 +1060,68 @@
         check: ['¡Jaque exprés!'],
         win: ['¡El sprint es mío!'],
         lose: ['¡Uf, qué velocidad la tuya!']
+      }
+    },
+    {
+      id: 'rem', name: 'Rem', tier: 'Fácil', badge: 'b-easy', depth: 1, styleBias: 'defensive', pitch: 1.2,
+      color: '#06b6d4', hair: '#38bdf8', skin: '#fae0cb',
+      rule: 'Regla de Jefe: Si ganas en 22 jugadas o menos, bono +10 Coins.',
+      bossRule: 'Bono rápido ≤22', coinReward: 18,
+      story: '«No hago ruido, pero no subestimes una defensa paciente. Demuéstrame precisión.»',
+      lore: 'Rem protege a su rey antes de contraatacar. Nunca deja un peón sin razón.',
+      tip: 'Enroca pronto y evita abrir columnas delante de tu propio rey.',
+      phrases: {
+        start: ['Buena suerte.', 'Mantén la concentración.'],
+        move: ['Interesante.', 'No te fíes de mí.', 'Mmm... curioso.'],
+        capPlayer: ['Qué buen cálculo...', 'Tendré que cubrirme mejor.'],
+        capRival: ['Lo vi venir.', 'Una pieza menos.'],
+        queenLost: ['¡Ah! Mi dama cayó...'],
+        queenWon: ['¡Tu dama no escapó!'],
+        check: ['Jaque. Respira hondo.'],
+        win: ['La paciencia gana partidas.'],
+        lose: ['Impresionante... mereces el piso siguiente.']
+      }
+    },
+    {
+      id: 'yami', name: 'Yami', tier: 'Medio', badge: 'b-med', depth: 2, styleBias: 'aggressive', pitch: 0.92,
+      color: '#f97316', hair: '#111827', skin: '#ecc3a1',
+      rule: 'Regla de Jefe: Reloj Blitz automático de 3 minutos.',
+      bossRule: 'Blitz 3 min', forceClock: 180, coinReward: 28,
+      story: '«¡Odio las partidas lentas! Si no juegas rápido, te voy a arrasar.»',
+      lore: 'Yami ama los sacrificios agresivos y los ataques directos al flanco de rey.',
+      tip: 'Contra jugadores agresivos, mantén la calma y defiende f7/f2.',
+      phrases: {
+        start: ['¡Juega rápido o te aplasto!', '¡Sin miedo!'],
+        move: ['¡Qué aburrido, ataca!', '¡Mi turno!', '¡Más rápido!'],
+        capPlayer: ['¡Suerte de principiante!', '¡Grr, me la cobro!'],
+        capRival: ['¡Boom! ¡A la colección!', '¡Te lo dije!'],
+        queenLost: ['¡NO! ¡Mi dama!'],
+        queenWon: ['¡JA! ¡Tu dama cayó!'],
+        check: ['¡JAQUE! ¿Dónde te escondes?'],
+        win: ['¡VICTORIA! Te faltó fuego.'],
+        lose: ['Ok... reconozco que tienes colmillo.']
+      }
+    },
+    {
+      id: 'genko', name: 'Genko Goro', tier: 'Jefe Final', badge: 'b-boss', depth: 3, forceClock: 120, pitch: 0.85,
+      group: 'boss',
+      color: '#9333ea', hair: '#1e1b4b', skin: '#e6c2a5',
+      rule: 'Jefe Final: Reloj relámpago de 2 minutos. Premio: 150 🪙 + tablero Obsidiana.',
+      bossRule: 'Reloj 2 min', coinReward: 150, unlockTheme: 'obsidiana',
+      chapter: 'Jefe Final I · El Guardián del Reloj',
+      story: '«En este tablero el tiempo es tan letal como la dama. Tienes dos minutos para demostrar que mereces seguir.»',
+      lore: 'Genko Goro dirige el cronómetro del Torneo de Estrategia. Nunca pierde por tiempo y presiona con ataques rápidos.',
+      tip: 'No gastes más de 5 segundos en jugadas obvias de apertura. Mantén tu rey seguro antes del medio juego.',
+      phrases: {
+        start: ['Dos minutos en el reloj. ¡Corre!', 'Sin tiempo para dudar.'],
+        move: ['Tic, tac...', '¡Más rápido!', 'El reloj no perdona.'],
+        capPlayer: ['¡Buen reflejo!', 'Eso me costó valioso tiempo.'],
+        capRival: ['Demasiado lento.', '¡Menos defensas!'],
+        queenLost: ['¡Mi dama cayó por tu velocidad!'],
+        queenWon: ['¡El pánico te hizo regalar la dama!'],
+        check: ['¡Jaque! Mira el reloj.'],
+        win: ['Se acabó el tiempo. Vuelve más rápido.'],
+        lose: ['Increíble pulso... el tablero Obsidiana es tuyo.']
       }
     },
     {
@@ -1211,6 +1169,26 @@
       }
     },
     {
+      id: 'hikaru', name: 'Hikaru', tier: 'Avanzado', badge: 'b-hard', depth: 2, styleBias: 'balanced', pitch: 1.12,
+      color: '#a855f7', hair: '#6d28d9', skin: '#f5d7c4',
+      rule: 'Regla de Jefe: Sin botón de Ayuda durante el duelo.',
+      bossRule: 'Sin Ayuda', noHint: true, coinReward: 40,
+      story: '«La belleza de una jugada está en ver tres pasos antes. Sin pistas esta vez.»',
+      lore: 'Hikaru ganó el torneo interno de la academia jugando solo finales de torre.',
+      tip: 'Conecta tus torres en la octava fila y busca casillas débiles.',
+      phrases: {
+        start: ['La elegancia siempre gana.', 'Veamos tu plan.'],
+        move: ['Predecible.', 'Interesante armonía.', 'Perfecto.'],
+        capPlayer: ['Elegante... admito ese golpe.'],
+        capRival: ['Todo encaja.', 'Un detalle táctico.'],
+        queenLost: ['Qué descuido tan feo...'],
+        queenWon: ['La dama es el corazón del tablero.'],
+        check: ['Jaque. ¿Viste esa línea?'],
+        win: ['El tablero no perdona errores.'],
+        lose: ['Espléndida partida. Pasa adelante.']
+      }
+    },
+    {
       id: 'hiro', name: 'Hiro Nakamura', tier: 'Avanzado', badge: 'b-hard', depth: 3, pitch: 0.94,
       group: 't2',
       color: '#6366f1', hair: '#1e1b4b', skin: '#e8c7ab',
@@ -1252,6 +1230,68 @@
         check: ['¡Jaque! Defiende con firmeza.'],
         win: ['Buen combate. Vuelve más fuerte.'],
         lose: ['Honor completo. El Escuadrón te respeta.']
+      }
+    },
+    {
+      id: 'raijin', name: 'Raijin Tomoe', tier: 'Jefe Final', badge: 'b-boss', depth: 4, noHint: true, noUndo: true, pitch: 0.8,
+      group: 'boss',
+      color: '#e11d48', hair: '#09090b', skin: '#f1d0b5',
+      rule: 'Jefe Final: Sin Ayuda ni Deshacer (Stockfish Nv. 4). Premio: 250 🪙 + Archivo Kuro.',
+      bossRule: 'Sin Ayuda / Deshacer', coinReward: 250, unlockArchive: true,
+      chapter: 'Jefe Final II · El Maestro de la Tormenta',
+      story: '«Aquí no hay segundas oportunidades ni pistas. Solo tu mente contra la mía.»',
+      lore: 'Raijin Tomoe guarda el Archivo Kuro secreto del Torneo. Su estilo es implacable y calcula cada táctica sin concesiones.',
+      tip: 'Verifica siempre las amenazas de tu rival antes de mover: aquí no puedes deshacer.',
+      phrases: {
+        start: ['Que hable tu cálculo puro.', 'Sin red de seguridad.'],
+        move: ['Impredecible.', 'Interesante resistencia.', 'Sigue el ritmo.'],
+        capPlayer: ['Un corte limpio.', 'Reconozco ese golpe.'],
+        capRival: ['No puedes deshacer ese error.', '¡Precisión absoluta!'],
+        queenLost: ['¡Imposible! ¡Mi dama!'],
+        queenWon: ['El duelo termina cuando cae la dama.'],
+        check: ['¡Jaque! Sostén la calma.'],
+        win: ['La tormenta no perdona errores.'],
+        lose: ['Has superado la prueba... el Archivo Kuro ahora es tuyo.']
+      }
+    },
+    {
+      id: 'shira', name: 'Shira', tier: 'Maestro', badge: 'b-hard', depth: 3, styleBias: 'defensive', pitch: 0.85,
+      color: '#ec4899', hair: '#f8fafc', skin: '#f8e1d4',
+      rule: 'Regla de Jefe: Sin Deshacer y reloj de 3 minutos.',
+      bossRule: 'Sin Deshacer · 3m', noUndo: true, forceClock: 180, coinReward: 55,
+      story: '«En la cima de la torre no se permiten arrepentimientos. No hay vuelta atrás.»',
+      lore: 'Shira es la estratega silenciosa del consejo estudiantil. Odia los errores impulsivos.',
+      tip: 'Antes de mover, revisa qué amenaza la última jugada del rival.',
+      phrases: {
+        start: ['El trono es mío.', 'Cada error cuenta.'],
+        move: ['Como esperaba.', 'No es suficiente.', 'Insuficiente.'],
+        capPlayer: ['Vaya... sí piensas.'],
+        capRival: ['Frío y exacto.'],
+        queenLost: ['Imposible... calculé mal.'],
+        queenWon: ['Se acabó tu ofensiva.'],
+        check: ['Jaque. Estás acorralado.'],
+        win: ['Como esperaba. Regresa más fuerte.'],
+        lose: ['Te has ganado una audiencia con Kuro.']
+      }
+    },
+    {
+      id: 'kuro', name: 'Kuro', tier: 'Imposible', badge: 'b-boss', depth: 3, styleBias: 'aggressive', pitch: 0.72,
+      color: '#ef4444', hair: '#09090b', skin: '#e8c7b0',
+      rule: 'Jefe Final: Sin Ayuda, sin Deshacer y Blitz de 3 minutos.',
+      bossRule: 'JEFE · Sin Ayuda/Deshacer', noHint: true, noUndo: true, forceClock: 180, coinReward: 90,
+      story: '«Llegaste hasta el último piso. Nadie me ha derrotado sin perder primero el miedo.»',
+      lore: 'Fundador de Kuro Academy. Su estilo combina presión implacable con finales quirúrgicos.',
+      tip: 'No busques trampas rápidas; fuerza simplificaciones cuando tengas ventaja.',
+      phrases: {
+        start: ['No hay esperanza.', 'Tu turno.'],
+        move: ['Como lo calculé.', 'Predecible.', 'Interesante resistencia.'],
+        capPlayer: ['...Bien visto.'],
+        capRival: ['Una pieza irrelevante.'],
+        queenLost: ['...Esto se puso interesante.'],
+        queenWon: ['Checkmate se acerca.'],
+        check: ['Jaque. El final empieza.'],
+        win: ['Como lo calculé desde la jugada uno.'],
+        lose: ['Increíble... me has derrotado. El título es tuyo.']
       }
     },
     {
@@ -1308,23 +1348,37 @@
 
   /* ======================== THEMES (#32) ======================== */
   const THEMES = [
-    { id: 'clasico', name: 'Clásico Academia', price: 0, light: '#eeddcc', dark: '#2e5d3e' },
-    { id: 'madera',  name: 'Madera Real',      price: 0, light: '#dfc39a', dark: '#8b5a2b' },
-    { id: 'oceano',  name: 'Océano Suave',     price: 0, light: '#dbeafe', dark: '#1d6fa5' },
-    { id: 'marmol',  name: 'Mármol Gris',      price: 30, light: '#e5e7eb', dark: '#6b7280' },
-    { id: 'neon',    name: 'Neón Cibernético', price: 45, light: '#273244', dark: '#0891b2' },
-    { id: 'sangre',    name: 'Luna Carmesí',     price: 60, light: '#3f3a3e', dark: '#7f1d1d' },
-    { id: 'obsidiana', name: 'Obsidiana (Jefe)', price: 120, light: '#334155', dark: '#0f172a' }
+    { id: 'clasico',   name: 'Clásico Academia', price: 0,   light: '#eeddcc', dark: '#2e5d3e' },
+    { id: 'madera',    name: 'Madera Real',      price: 0,   light: '#dfc39a', dark: '#8b5a2b' },
+    { id: 'oceano',    name: 'Océano Suave',     price: 60,  light: '#dbeafe', dark: '#1d6fa5' },
+    { id: 'marmol',    name: 'Mármol Gris',      price: 120, light: '#e5e7eb', dark: '#6b7280' },
+    { id: 'neon',      name: 'Neón Cibernético', price: 180, light: '#273244', dark: '#0891b2' },
+    { id: 'sangre',    name: 'Luna Carmesí',     price: 260, light: '#3f3a3e', dark: '#7f1d1d' },
+    { id: 'obsidiana', name: 'Obsidiana (Jefe)', price: 400, light: '#334155', dark: '#0f172a' }
   ];
 
   /* ======================== PUZZLES (#9) ======================== */
   const PUZZLES = [
-    { id: 'p1', title: 'Mate del Pastor', desc: 'Juegan Blancas · Mate en 1', fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 1', best: ['h5', 'f7'] },
-    { id: 'p2', title: 'Mate de Pasillo', desc: 'Juegan Blancas · Mate en 1', fen: '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1', best: ['e1', 'e8'] },
-    { id: 'p3', title: 'Golpe de Dama', desc: 'Juegan Blancas · Mate en 1', fen: 'r4rk1/ppp2ppp/8/8/8/5Q2/PPP2PPP/4R1K1 w - - 0 1', best: ['f3', 'f7'] },
-    { id: 'p4', title: 'Dama en la Octava', desc: 'Juegan Blancas · Mate en 1', fen: '3r2k1/5ppp/8/8/8/8/1Q3PPP/6K1 w - - 0 1', best: ['b2', 'b8'] },
-    { id: 'p5', title: 'Doble Corona', desc: 'Juegan Blancas · Mate en 1', fen: '5k2/R7/5K2/8/8/8/8/8 w - - 0 1', best: ['a7', 'a8'] },
-    { id: 'p6', title: 'Mate del Loco', desc: 'Juegan Negras · Mate en 1', fen: 'rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2', best: ['d8', 'h4'] }
+    { id: 'p1',  title: 'Mate del Pastor',        desc: 'Juegan Blancas · Mate en 1', fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 1', best: ['h5', 'f7'] },
+    { id: 'p2',  title: 'Mate de Pasillo',        desc: 'Juegan Blancas · Mate en 1', fen: '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1', best: ['e1', 'e8'] },
+    { id: 'p3',  title: 'Doble Corona',           desc: 'Juegan Blancas · Mate en 1', fen: '5k2/R7/5K2/8/8/8/8/8 w - - 0 1', best: ['a7', 'a8'] },
+    { id: 'p4',  title: 'Dama en la Octava',      desc: 'Juegan Blancas · Mate en 1', fen: '6k1/5ppp/8/8/8/8/1Q3PPP/6K1 w - - 0 1', best: ['b2', 'b8'] },
+    { id: 'p5',  title: 'Escalera de Torres',     desc: 'Juegan Blancas · Mate en 1', fen: 'k7/6R1/7R/8/8/8/8/6K1 w - - 0 1', best: ['h6', 'h8'] },
+    { id: 'p6',  title: 'Mate del Loco',          desc: 'Juegan Negras · Mate en 1',  fen: 'rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2', best: ['d8', 'h4'] },
+    { id: 'p7',  title: 'Torre en el Fondo',      desc: 'Juegan Blancas · Mate en 1', fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', best: ['a1', 'a8'] },
+    { id: 'p8',  title: 'Corredor de b8',         desc: 'Juegan Blancas · Mate en 1', fen: '6k1/5ppp/8/8/8/6Q1/5PPP/6K1 w - - 0 1', best: ['g3', 'b8'] },
+    { id: 'p9',  title: 'Torre en c8',            desc: 'Juegan Blancas · Mate en 1', fen: '6k1/5ppp/8/8/8/8/5PPP/2R3K1 w - - 0 1', best: ['c1', 'c8'] },
+    { id: 'p10', title: 'Torre en d8',            desc: 'Juegan Blancas · Mate en 1', fen: '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1', best: ['d1', 'd8'] },
+    { id: 'p11', title: 'Esquina de la Dama',     desc: 'Juegan Blancas · Mate en 1', fen: 'k7/1Q6/K7/8/8/8/8/8 w - - 0 1', best: ['b7', 'a7'] },
+    { id: 'p12', title: 'Torre y Alfil',          desc: 'Juegan Blancas · Mate en 1', fen: '6k1/5ppp/8/8/2B5/8/5PPP/R5K1 w - - 0 1', best: ['a1', 'a8'] },
+    { id: 'p13', title: 'Dama en e8',             desc: 'Juegan Blancas · Mate en 1', fen: '6k1/5ppp/8/8/8/8/4QPPP/6K1 w - - 0 1', best: ['e2', 'e8'] },
+    { id: 'p14', title: 'Mate de la Esquina',     desc: 'Juegan Blancas · Mate en 1', fen: '7k/5K2/6Q1/8/8/8/8/8 w - - 0 1', best: ['g6', 'g7'] },
+    { id: 'p15', title: 'Mate Negro de Pasillo',  desc: 'Juegan Negras · Mate en 1',  fen: '3r2k1/8/8/8/8/8/5PPP/6K1 b - - 0 1', best: ['d8', 'd1'] },
+    { id: 'p16', title: 'Dama Negra en e1',       desc: 'Juegan Negras · Mate en 1',  fen: '6k1/5ppp/8/8/8/8/4qPPP/6K1 b - - 0 1', best: ['e2', 'e1'] },
+    { id: 'p17', title: 'Corona Lateral',         desc: 'Juegan Blancas · Mate en 1', fen: '3k4/8/3K4/8/8/8/8/7Q w - - 0 1', best: ['h1', 'h8'] },
+    { id: 'p18', title: 'Mate Negro en a1',       desc: 'Juegan Negras · Mate en 1',  fen: 'r5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1', best: ['a8', 'a1'] },
+    { id: 'p19', title: 'Torre en b8',            desc: 'Juegan Blancas · Mate en 1', fen: '6k1/5ppp/8/8/8/8/5PPP/1R4K1 w - - 0 1', best: ['b1', 'b8'] },
+    { id: 'p20', title: 'Diagonal de b8',         desc: 'Juegan Blancas · Mate en 1', fen: '6k1/5ppp/8/8/8/8/5PPQ/6K1 w - - 0 1', best: ['h2', 'b8'] }
   ];
 
   /* ======================== MISSIONS (#8) ======================== */
@@ -1735,6 +1789,31 @@
   const randOf = arr => arr[Math.floor(Math.random() * arr.length)];
   const bondLevel = xp => Math.floor((xp || 0) / 30) + 1;
 
+  let undosUsedThisMatch = 0;
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function yesterdayStr() { const d = new Date(); d.setDate(d.getDate() - 1); return d.toISOString().slice(0, 10); }
+  function ensureDailyQuota() {
+    const t = todayStr();
+    if (save.quotaDate !== t) {
+      save.quotaDate = t;
+      save.dailyHints = 2;
+      save.dailyUndos = 2;
+      persistSave();
+    }
+  }
+  function updateMatchQuotaUI() {
+    const btnH = $('btn-hint');
+    const btnU = $('btn-undo');
+    if (btnH) {
+      const totalH = (save.dailyHints || 0) + (save.extraHints || 0);
+      btnH.textContent = currentRival && currentRival.noHint && !activePuzzle ? '💡 Bloq.' : `💡 Ayuda (${activePuzzle ? hintsLeft : totalH})`;
+    }
+    if (btnU) {
+      const totalU = (save.dailyUndos || 0) + (save.extraUndos || 0);
+      const matchLeft = Math.max(0, 2 - undosUsedThisMatch);
+      btnU.textContent = currentRival && currentRival.noUndo ? '↩️ Bloq.' : `↩️ Deshacer (${Math.min(totalU, matchLeft)})`;
+    }
+  }
   function toast(msg) {
     const el = $('toast');
     el.textContent = msg;
@@ -1763,6 +1842,17 @@
     $('btn-sound-toggle').textContent = save.sfx ? '🔊' : '🔇';
     $('board-frame').className = `board-frame theme-${save.activeTheme}`;
     $('premium-state-label').textContent = save.premiumDemo ? 'Sin Anuncios (ON)' : 'Gratis';
+    const gf = $('gold-frame-label');
+    const bfg = $('btn-buy-frame');
+    if (gf && bfg) { gf.textContent = save.goldFrame ? 'Desbloqueado' : '🪙 150'; bfg.disabled = !!save.goldFrame; bfg.textContent = save.goldFrame ? 'Activo' : 'Comprar'; }
+    const sqs = $('shop-quota-status');
+    if (sqs) {
+      ensureDailyQuota();
+      sqs.textContent = `Hoy disponible: 💡 ${save.dailyHints} gratis + ${save.extraHints || 0} extra · ↩️ ${save.dailyUndos} gratis + ${save.extraUndos || 0} extra · ✨ Doble Coins x${save.doubleCoinsBuff || 0}`;
+    }
+    const cd = $('btn-claim-daily');
+    if (cd) { const claimed = save.lastDaily === todayStr(); cd.textContent = claimed ? 'Reclamado' : 'Reclamar'; cd.disabled = claimed; }
+    updateMatchQuotaUI();
   }
 
   /* ======================== RENDER VIEWS ======================== */
@@ -1772,30 +1862,27 @@
     if (storyBanner) {
       let chTitle = '📖 Prólogo — Torneo de Estrategia';
       let chText = 'Kuro Academy abre el Torneo de Estrategia. Supera a Daiki, Rem, Yami, Hikaru, Shira y Kuro para alcanzar a los Jefes Finales.';
-      if (save.defeated && save.defeated.raijin) {
-        chTitle = '📖 Capítulo 4 — Las Primeras Misiones';
-        chText = 'Tras vencer a Genko Goro y Raijin Tomoe, el Escuadrón de Misiones (Mei, Miki, Aoi, Hina, Hiro y Kenji) te reta en el tablero.';
-      } else if (save.defeated && save.defeated.kuro) {
-        chTitle = '📖 Epílogo de la Torre — Los Jefes Finales';
-        chText = 'Has vencido a Kuro. Ahora te esperan Genko Goro (Reloj 2 min) y Raijin Tomoe (Sin Ayuda ni Deshacer).';
+      if (save.defeated && save.defeated.kuro) {
+        chTitle = '📖 Epílogo — Rey de Kuro Academy';
+        chText = 'Venciste a toda la Torre, a Genko Goro, a Raijin Tomoe, a Shira y finalmente al gran Kuro. ¡El título es tuyo!';
       } else if (save.defeated && save.defeated.shira) {
-        chTitle = '📖 Escena V — La Cima de la Torre';
-        chText = 'Shira cae ante tu cálculo. Solo Kuro separa tu nombre del título de la Academia.';
-      } else if (save.defeated && save.defeated.hikaru) {
-        chTitle = '📖 Escena IV — El Silencio antes de la Tormenta';
-        chText = 'Hikaru reconoce tu avance. Shira te aguarda con calma fría en el siguiente piso.';
+        chTitle = '📖 Escena Final — El Gran Kuro';
+        chText = 'Shira cayó. Solo Kuro, el rival más fuerte de la Academia, te separa de la cima.';
+      } else if (save.defeated && save.defeated.raijin) {
+        chTitle = '📖 Escena IV — Los Últimos Maestros';
+        chText = 'Superaste a Raijin Tomoe y abriste el Archivo Kuro. Ahora esperan Shira y Kuro.';
+      } else if (save.defeated && save.defeated.genko) {
+        chTitle = '📖 Escena III — El Escuadrón y Raijin Tomoe';
+        chText = 'Con Genko Goro derrotado, avanzas frente a Aoi, Hina, Hikaru, Hiro y Kenji rumbo al segundo Jefe Final.';
       } else if (save.defeated && save.defeated.yami) {
-        chTitle = '📖 Escena III — Contra la Presión';
-        chText = 'Sobreviviste al ataque de Yami. El torneo entra en su fase táctica.';
-      } else if (save.defeated && save.defeated.rem) {
-        chTitle = '📖 Escena II — Primeras Victorias';
-        chText = 'La paciencia de Rem quedó atrás. Ahora los rivales juegan con reglas más exigentes.';
+        chTitle = '📖 Escena II — Primer Jefe Final';
+        chText = 'Cinco rivales superados. Genko Goro (reloj de 2 minutos) protege la entrada al siguiente bloque.';
       }
       storyBanner.innerHTML = `<h3>${chTitle}</h3><p>${chText}</p>`;
     }
     const grid = $('rivals-grid');
     grid.innerHTML = RIVALS.map((r, i) => {
-      const locked = save.towerMode && !r.isLocal && r.group !== 't2' && i >= save.towerUnlocked;
+      const locked = save.towerMode && !r.isLocal && i >= save.towerUnlocked;
       const xp = save.bonds[r.id] || 0;
       const lv = bondLevel(xp);
       const pct = ((xp % 30) / 30) * 100;
@@ -1866,7 +1953,9 @@
       flipped = playerColor === 'b';
       aiStyle = $('sel-style').value === 'balanced' && rival.styleBias ? rival.styleBias : $('sel-style').value;
       baseClock = rival.forceClock || Number($('sel-clock').value) || 0;
-      hintsLeft = rival.noHint ? 0 : (2 + (save.extraHints || 0));
+      ensureDailyQuota();
+      undosUsedThisMatch = 0;
+      hintsLeft = rival.noHint ? 0 : ((save.dailyHints || 0) + (save.extraHints || 0));
       $('puzzle-banner').style.display = 'none';
     }
 
@@ -2179,13 +2268,14 @@
       if (result === 'win') {
         coinsGain = currentRival.coinReward;
         if (currentRival.id === 'rem' && moves <= 22) coinsGain += 10;
+        if (save.doubleCoinsBuff > 0) { coinsGain *= 2; save.doubleCoinsBuff -= 1; toast('✨ ¡Doble Coins aplicado!'); }
         bondGain = 10;
         save.wins += 1;
         save.defeated[currentRival.id] = true;
         if (hintsUsed === 0) save.noHintWins += 1;
         if (moves <= 15) save.fastWins += 1;
         const idx = RIVALS.findIndex(r => r.id === currentRival.id);
-        if (idx >= 0 && save.towerUnlocked <= idx + 1) save.towerUnlocked = Math.min(8, idx + 2);
+        if (idx >= 0 && save.towerUnlocked <= idx + 1) save.towerUnlocked = Math.min(14, idx + 2);
         if (currentRival.unlockTheme && !save.unlockedThemes.includes(currentRival.unlockTheme)) {
           save.unlockedThemes.push(currentRival.unlockTheme);
           toast(`🎨 ¡Tablero ${currentRival.unlockTheme.toUpperCase()} desbloqueado!`);
@@ -2350,7 +2440,7 @@
       { name: 'Kuro (Leyenda)', rank: 'S+', bond: 300, wins: 50, coins: 1200 },
       { name: 'Shira', rank: 'S', bond: 210, wins: 34, coins: 740 },
       { name: 'Hikaru', rank: 'A', bond: 150, wins: 22, coins: 480 },
-      { name: `${save.username} (Tú)`, rank: save.wins >= 6 ? 'S' : save.wins >= 3 ? 'A' : 'B', bond: totalBond, wins: save.wins, coins: save.coins, me: true }
+      { name: `${save.goldFrame ? '👑 ' : ''}${save.username} (Tú)`, rank: save.wins >= 6 ? 'S' : save.wins >= 3 ? 'A' : 'B', bond: totalBond, wins: save.wins, coins: save.coins, me: true }
     ].sort((a, b) => b.wins - a.wins || b.coins - a.coins);
     $('ranking-body').innerHTML = rows.map((r, i) =>
       `<tr style="${r.me ? 'background:rgba(239,68,68,0.12);font-weight:700;' : ''}">
@@ -2375,34 +2465,80 @@
   $('btn-resign').addEventListener('click', () => { if (!gameOver && !activePuzzle) finishMatch('lose', 'Abandono'); });
   $('btn-undo').addEventListener('click', () => {
     if (gameOver || aiBusy || currentRival.noUndo) return;
+    ensureDailyQuota();
+    if (undosUsedThisMatch >= 2) return toast('Máximo 2 Deshacer por partida');
+    if ((save.dailyUndos || 0) <= 0 && (save.extraUndos || 0) <= 0) {
+      sfx.bad();
+      return toast('Sin Deshacer hoy. Compra un pack en la Tienda');
+    }
     if (!engine.undo()) return;
     if (!currentRival.isLocal && !activePuzzle && engine.turn !== playerColor) engine.undo();
+    undosUsedThisMatch++;
+    if ((save.dailyUndos || 0) > 0) save.dailyUndos -= 1;
+    else save.extraUndos -= 1;
+    persistSave();
     lastMove = engine.history[engine.history.length - 1] || null;
-    hintMove = null; renderBoard(); toast('Jugada deshecha');
+    hintMove = null; renderBoard(); updateMatchQuotaUI(); toast(`Jugada deshecha (${2 - undosUsedThisMatch} rest. en esta partida)`);
   });
   $('btn-hint').addEventListener('click', () => {
-    if (gameOver || aiBusy || hintsLeft <= 0 || currentRival.noHint && !activePuzzle) return;
+    if (gameOver || aiBusy || (currentRival.noHint && !activePuzzle)) return;
     if (!activePuzzle && !currentRival.isLocal && engine.turn !== playerColor) return;
+    ensureDailyQuota();
+    if (!activePuzzle) {
+      if ((save.dailyHints || 0) <= 0 && (save.extraHints || 0) <= 0) {
+        sfx.bad();
+        return toast('Sin Ayudas hoy. Compra más en la Tienda');
+      }
+    } else if (hintsLeft <= 0) {
+      return toast('Ya usaste la pista de este acertijo');
+    }
     const m = activePuzzle ? { from: activePuzzle.best[0], to: activePuzzle.best[1] } : engine.bestMove(2, 'balanced');
     if (!m) return;
-    hintsLeft--; hintsUsed++;
+    if (activePuzzle) hintsLeft--;
+    else if ((save.dailyHints || 0) > 0) save.dailyHints -= 1;
+    else save.extraHints -= 1;
+    hintsUsed++; persistSave();
     hintMove = m;
-    renderBoard();
+    renderBoard(); updateMatchQuotaUI();
     setDialog(`Pista: ${m.from} → ${m.to}`, 'thinking');
   });
   $('btn-coins-pill').addEventListener('click', () => switchTab('tienda'));
   $('btn-streak-pill').addEventListener('click', () => { switchTab('tienda'); toast(`🔥 Racha diaria: ${save.streak} día(s). Reclama tu bonus.`); });
   $('btn-sound-toggle').addEventListener('click', () => { save.sfx = !save.sfx; persistSave(); updateHeader(); toast(save.sfx ? 'Sonido activado' : 'Sonido silenciado'); });
   $('btn-buy-hints').addEventListener('click', () => {
-    if (save.coins < 20) { sfx.bad(); return toast('Te faltan Kuro Coins'); }
-    save.coins -= 20; save.extraHints = (save.extraHints || 0) + 3;
-    sfx.coin(); persistSave(); updateHeader(); toast('💡 +3 pistas añadidas a tus partidas');
+    if (save.coins < 45) { sfx.bad(); return toast('Te faltan Kuro Coins (cuesta 45)'); }
+    save.coins -= 45; save.extraHints = (save.extraHints || 0) + 3;
+    sfx.coin(); persistSave(); updateHeader(); toast('💡 +3 Ayudas añadidas');
+  });
+  $('btn-buy-undos').addEventListener('click', () => {
+    if (save.coins < 45) { sfx.bad(); return toast('Te faltan Kuro Coins (cuesta 45)'); }
+    save.coins -= 45; save.extraUndos = (save.extraUndos || 0) + 3;
+    sfx.coin(); persistSave(); updateHeader(); toast('↩️ +3 Deshacer añadidos');
+  });
+  $('btn-buy-bundle').addEventListener('click', () => {
+    if (save.coins < 120) { sfx.bad(); return toast('Te faltan Kuro Coins (cuesta 120)'); }
+    save.coins -= 120; save.extraHints = (save.extraHints || 0) + 10; save.extraUndos = (save.extraUndos || 0) + 10;
+    sfx.coin(); persistSave(); updateHeader(); toast('🧰 +10 Ayudas y +10 Deshacer añadidos');
+  });
+  $('btn-buy-double').addEventListener('click', () => {
+    if (save.coins < 80) { sfx.bad(); return toast('Te faltan Kuro Coins (cuesta 80)'); }
+    save.coins -= 80; save.doubleCoinsBuff = (save.doubleCoinsBuff || 0) + 1;
+    sfx.coin(); persistSave(); updateHeader(); toast('✨ Doble Coins activado para tu próxima victoria');
+  });
+  $('btn-buy-frame').addEventListener('click', () => {
+    if (save.goldFrame) return toast('Ya tienes el Marco Dorado');
+    if (save.coins < 150) { sfx.bad(); return toast('Te faltan Kuro Coins (cuesta 150)'); }
+    save.coins -= 150; save.goldFrame = true;
+    sfx.coin(); persistSave(); updateHeader(); toast('🖼️ ¡Marco Dorado desbloqueado!');
   });
   $('btn-claim-daily').addEventListener('click', () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayStr();
     if (save.lastDaily === today) return toast('Ya reclamaste el bonus de hoy');
-    save.lastDaily = today; save.coins += 15; save.streak += 1;
-    sfx.coin(); persistSave(); updateHeader(); toast('🔥 +15 🪙 Bonus diario reclamado');
+    const isConsecutive = save.lastDaily === yesterdayStr();
+    save.streak = isConsecutive ? (save.streak || 0) + 1 : 1;
+    save.lastDaily = today;
+    save.coins += 15;
+    sfx.coin(); persistSave(); updateHeader(); toast(`🔥 +15 🪙 Bonus diario · Racha: ${save.streak} día(s)`);
   });
   $('btn-toggle-premium').addEventListener('click', () => {
     save.premiumDemo = !save.premiumDemo; persistSave(); updateHeader();
@@ -2436,6 +2572,12 @@
     save.sfx = $('chk-sfx').checked;
     save.tts = $('chk-tts').checked;
     save.activeTheme = $('sel-theme-quick').value;
+    const cm = $('chk-music');
+    const st = $('sel-music-track');
+    const rv = $('rng-music-vol');
+    if (cm) save.music = cm.checked;
+    if (st) save.musicTrack = st.value;
+    if (rv) save.musicVol = Number(rv.value) / 100;
     persistSave(); updateHeader(); $('modal-settings').classList.remove('open');
   });
   $('btn-reset-save').addEventListener('click', () => {
@@ -2450,6 +2592,7 @@
     navigator.serviceWorker.register('service-worker.js').catch(() => {});
   }
   $('sel-notation').value = save.notation;
+  ensureDailyQuota();
   updateHeader();
   renderRivals();
   engine.reset();
@@ -2548,7 +2691,7 @@
           ...cloud,
           coins: Math.max(Number(local.coins || 0), Number(cloud.coins || 0)),
           wins: Math.max(Number(local.wins || 0), Number(cloud.wins || 0)),
-          streak: Math.max(Number(local.streak || 1), Number(cloud.streak || 1)),
+          streak: Math.max(Number(local.streak || 0), Number(cloud.streak || 0)),
           bonds: { ...(local.bonds || {}), ...(cloud.bonds || {}) }
         };
         delete merged.updatedAt;
@@ -2671,10 +2814,13 @@
       bgm.pause();
       return;
     }
-    if (!bgm.src || !bgm.src.endsWith(cfg.musicTrack)) {
+    const needsSrc = !bgm.src || !bgm.src.endsWith('/' + cfg.musicTrack) && !bgm.src.endsWith(cfg.musicTrack);
+    if (needsSrc) {
       bgm.src = cfg.musicTrack;
+      bgm.play().catch(() => {});
+    } else if (bgm.paused) {
+      bgm.play().catch(() => {});
     }
-    bgm.play().catch(() => {});
   }
 
   // Arranca en el primer toque/clic (regla de navegadores móviles/desktop)
