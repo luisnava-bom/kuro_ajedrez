@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Kuro Ajedrez v3.3 — Torneo de Estrategia</title>
+<title>Kuro Ajedrez v3.3.1 — Torneo de Estrategia</title>
 <meta name="theme-color" content="#0f1116">
 <link rel="icon" type="image/png" href="kuro-icono-V2.png">
 <link rel="apple-touch-icon" href="kuro-icono-V2.png">
@@ -498,7 +498,7 @@
     <div class="brand-logo">♛</div>
     <div class="brand-text">
       <div class="brand-title">Kuro Academy</div>
-      <div class="brand-sub">Kuro Ajedrez v3.3 · Torneo de Estrategia · <span id="cloud-badge">Local</span></div>
+      <div class="brand-sub">Kuro Ajedrez v3.3.1 · Torneo de Estrategia · <span id="cloud-badge">Local</span></div>
     </div>
   </div>
   <div class="top-actions">
@@ -908,7 +908,7 @@
       <select id="sel-theme-quick"></select>
     </div>
     <div class="muted-note" style="margin-bottom:10px;">
-      Kuro Ajedrez v3.3 · Creador: Luis Nava · Todo el progreso se guarda localmente en este navegador.
+      Kuro Ajedrez v3.3.1 · Creador: Luis Nava · Todo el progreso se guarda localmente en este navegador.
     </div>
     <div class="modal-actions">
       <button class="btn btn-secondary" id="btn-reset-save" style="color:#fca5a5;">Reiniciar progreso</button>
@@ -1806,7 +1806,8 @@
     const btnU = $('btn-undo');
     if (btnH) {
       const totalH = (save.dailyHints || 0) + (save.extraHints || 0);
-      btnH.textContent = currentRival && currentRival.noHint && !activePuzzle ? '💡 Bloq.' : `💡 Ayuda (${activePuzzle ? hintsLeft : totalH})`;
+      const val = activePuzzle ? hintsLeft : totalH;
+      btnH.innerHTML = currentRival && currentRival.noHint && !activePuzzle ? '💡 Bloq.' : `💡 Ayuda (<span id="hint-count">${val}</span>)`;
     }
     if (btnU) {
       const totalU = (save.dailyUndos || 0) + (save.extraUndos || 0);
@@ -2050,7 +2051,8 @@
     }
 
     // Side panel updates
-    $('hint-count').textContent = hintsLeft;
+    const _hc = $('hint-count'); if (_hc) _hc.textContent = hintsLeft;
+    updateMatchQuotaUI();
     const fullTurn = Math.floor(engine.history.length / 2) + 1;
     $('player-sub').textContent = `Turno ${fullTurn} / 100 · ${engine.history.length} medias jugadas`;
     $('turn-badge').textContent = gameOver ? 'Finalizada' : (engine.turn === playerColor || currentRival.isLocal ? (engine.turn === 'w' ? 'Juegan Blancas' : 'Juegan Negras') : `${currentRival.name} piensa`);
@@ -2870,5 +2872,39 @@
   });
 })();
 </script>
+
+<!-- MODAL: BIENVENIDA INVITADO VS RANKING -->
+<div class="modal-backdrop" id="modal-welcome">
+  <div class="modal" style="text-align:center;">
+    <img src="kuro-icono-V2.png" alt="Kuro Ajedrez" style="width:72px;height:72px;border-radius:16px;margin:0 auto 10px;display:block;border:1px solid var(--border);">
+    <h2>Bienvenido a Kuro Academy</h2>
+    <p>Elige cómo quieres empezar el <strong>Torneo de Estrategia</strong>. Puedes crear tu cuenta gratis en cualquier momento.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+      <button class="btn btn-primary" id="btn-welcome-ranking">👑 Registrarse / Entrar para el Ranking</button>
+      <button class="btn btn-secondary" id="btn-welcome-guest">👤 Jugar como Invitado (sin registro)</button>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const modal = document.getElementById('modal-welcome');
+  if (!modal) return;
+  const KEY = 'kuro_ajedrez_welcome_seen_v1';
+  if (!localStorage.getItem(KEY)) {
+    setTimeout(() => modal.classList.add('open'), 150);
+  }
+  document.getElementById('btn-welcome-guest')?.addEventListener('click', () => {
+    localStorage.setItem(KEY, 'guest');
+    modal.classList.remove('open');
+  });
+  document.getElementById('btn-welcome-ranking')?.addEventListener('click', () => {
+    localStorage.setItem(KEY, 'ranking');
+    modal.classList.remove('open');
+    const tab = document.querySelector('[data-tab="ranking"]');
+    if (tab) tab.click();
+  });
+})();
+</script>
+
 </body>
 </html>
